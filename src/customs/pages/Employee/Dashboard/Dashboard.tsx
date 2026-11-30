@@ -230,6 +230,8 @@ const DashboardEmployee = () => {
     sortDir,
   });
 
+
+
   const approvalData =
     approvalRes?.collection?.map(
       ({
@@ -237,7 +239,7 @@ const DashboardEmployee = () => {
         visitor_type_name,
         // agenda,
         host_name,
-        // approval_actor_status,
+        approval_actor_status,
         // approval_workflow_type,
         approval_status,
         visitor_period_start,
@@ -249,7 +251,7 @@ const DashboardEmployee = () => {
         visitor_type_name,
         // agenda,
         host_name,
-        // approval_actor_status,
+        approval_actor_status,
         // approval_workflow_type,
         approval_status,
         visitor_period_start,

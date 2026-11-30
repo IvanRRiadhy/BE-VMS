@@ -572,7 +572,7 @@ const Content = () => {
                 isHaveAction
                 isHaveSearch
                 isHaveFilter={false}
-                searchPlaceholder="Search Custom Field"
+                searchPlaceholder={t("search") + " Custom Field"}
                 isHaveExportPdf={false}
                 isNoActionTableHead={false}
                 isHaveExportXlf={false}

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getPendingApproval } from "src/customs/api/Employee/Dashboard";
 
-export const useApproval= ({
+export const useApproval = ({
   page,
   rowsPerPage,
   keyword,

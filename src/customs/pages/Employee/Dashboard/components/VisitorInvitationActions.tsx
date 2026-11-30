@@ -37,7 +37,7 @@ const VisitorInvitationActions = ({
         }}
       >
         <CardContent sx={{ p: 2, '&:last-child': { pb: 0 } }}>
-          <Stack direction="row" spacing={4} alignItems="flex-start">
+          <Stack direction="row" spacing={1.5} alignItems="flex-start">
             <Box
               sx={{
                 width: 60,
@@ -60,6 +60,7 @@ const VisitorInvitationActions = ({
                 flexDirection: 'column',
                 flex: 1,
                 gap: 1,
+                // marginLeft: '0px !important'
               }}
             >
               <Typography variant="h6" fontWeight={600} color="white">

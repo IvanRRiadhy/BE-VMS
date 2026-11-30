@@ -189,6 +189,7 @@ type DynamicTableProps<
   isHaveActionRevoke?: boolean;
   isSelectedType?: boolean;
   htmlFields?: string[];
+  isHaveMap?: boolean;
   htmlClampLines?: number;
   loading?: boolean;
   htmlMaxWidth?: number | string;
@@ -300,6 +301,7 @@ function DynamicTableBase<
     isButtonSiteAccess = false,
     height,
     isHaveGender = false,
+    isHaveMap = false,
     isHaveBlacklist = false,
     isHaveAddEmpty,
     isButtonRegisteredSite = false,
@@ -1995,6 +1997,7 @@ function DynamicTableBase<
                   isHavePassword={isHavePassword}
                   isOnlyBlacklist={isOnlyBlacklist}
                   isHaveAssign={isHaveAssign}
+                    isHaveMap={isHaveMap}
                   isHaveUnAssign={isHaveUnAssign}
                   onAssign={onAssign}
                   onUnAssign={onUnAssign}

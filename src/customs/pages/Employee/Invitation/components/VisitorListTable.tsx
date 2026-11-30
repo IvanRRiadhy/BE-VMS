@@ -42,8 +42,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { useDebounce } from 'src/hooks/useDebounce';
 import CustomSelect from 'src/components/forms/theme-elements/CustomSelect';
 import { showSwal } from 'src/customs/components/alerts/alerts';
-import { updateInvitationVisitor } from 'src/customs/api/operator';
 import EditVisitorDialog from './Dialog/EditVisitorDialog';
+import { updateInvitationVisitorEmployee } from 'src/customs/api/employee';
 type Props = {
   selectedGroupId: any;
   groupHeader: any;
@@ -127,21 +127,16 @@ export default function VisitorListTable({
 
       setEditLoading(true);
 
-      await updateInvitationVisitor(selectedEditVisitor.id, data);
+      await updateInvitationVisitorEmployee(selectedEditVisitor.id, data);
 
       showSwal("success", "Successfully Edit Visitor");
 
       setOpenEdit(false);
       setSelectedEditVisitor(null);
 
-      // Refresh data group dari parent
       onRefreshGroup?.();
 
     } catch (error: any) {
-      console.error('Update visitor failed:', error);
-      // toast.error(
-      //   error?.response?.data?.message || 'Failed to update visitor',
-      // );
       showSwal('error', error?.response?.data?.msg || "Failed Update Visitor")
     } finally {
       setEditLoading(false);

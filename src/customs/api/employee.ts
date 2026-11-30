@@ -144,3 +144,20 @@ export const importEmployeeBatch = async (
     throw error;
   }
 };
+
+
+// update 
+export const updateInvitationVisitorEmployee = async (id: string, data: any): Promise<any> => {
+  try {
+    const response = await axiosInstance.put(
+      `/invitation/action/${id}/update-invitation`,
+      data,
+      {
+        headers: { Accept: 'application/json' },
+      },
+    );
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};

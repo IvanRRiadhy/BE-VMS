@@ -46,6 +46,7 @@ import { IconStarFilled } from '@tabler/icons-react';
 import { GroupRoleId } from 'src/constant/GroupRoleId';
 import RichHtmlCell from './RichHtmlCell';
 import { useTranslation } from 'react-i18next';
+import { IconExternalLink } from '@tabler/icons-react';
 
 export const TableBodyContent = ({
   loading,
@@ -105,6 +106,7 @@ export const TableBodyContent = ({
   onBooleanSwitchChange,
   isHaveObjectData,
   objectFields,
+  isHaveMap,
   isHaveIntegration,
   isHaveDuplicate,
   onDuplicate,
@@ -439,6 +441,7 @@ export const TableBodyContent = ({
                 isHaveActionRevoke,
                 onActionAccess,
                 isHaveActionOnlyEdit,
+                isHaveMap,
                 isSelectedType,
                 isButtonGiveAccess,
                 isButtonRegisteredSite,
@@ -510,6 +513,7 @@ const TableRowItem = React.memo(
       tooltipLabels,
       isHaveBlacklist,
       isHavePdf,
+
       onFileClick,
       isHaveVerified,
       isHaveDuplicate,
@@ -532,6 +536,7 @@ const TableRowItem = React.memo(
       onAccept,
       onDenied,
       isHaveAccess,
+      isHaveMap,
       getAccessActions,
       isHavePayload,
       onHavePayload,
@@ -939,6 +944,23 @@ const TableRowItem = React.memo(
                 ) : (
                   <IconUserX size={20} color="red" />
                 )
+              ) : col === 'maps_url' && isHaveMap ? (
+                row[col] ? (
+                  <Tooltip title="View Parking Map">
+                    <IconButton
+                      component="a"
+                      href={String(row[col])}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      size="small"
+                      sx={{ color: 'primary.main' }}
+                    >
+                      <IconExternalLink size={20} />
+                    </IconButton>
+                  </Tooltip>
+                ) : (
+                  '-'
+                )
               ) : isHaveDataImage && col === 'name' ? (
                 <Box display="flex" alignItems="center" gap={1.2}>
                   <Avatar
@@ -966,7 +988,7 @@ const TableRowItem = React.memo(
 
                   <Typography variant="body2">{row.name ?? '-'}</Typography>
                 </Box>
-              ) : col === 'approval_status' || col === 'approval_actor_status' ? (
+              ) : col === 'approval_status' ? (
                 <Box
                   sx={{
                     backgroundColor: statusBgMap[row.approval_status] || defaultBg,
@@ -983,6 +1005,24 @@ const TableRowItem = React.memo(
                   }}
                 >
                   {row.approval_status || '-'}
+                </Box>
+              ) : col === 'approval_actor_status' ? (
+                <Box
+                  sx={{
+                    backgroundColor: statusBgMap[row.approval_actor_status] || defaultBg,
+                    borderRadius: '999px',
+                    color: '#fff',
+                    px: 1.5,
+                    py: 0.5,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '0.75rem',
+                    fontWeight: 600,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {row.approval_actor_status || '-'}
                 </Box>
               ) : col === 'visitor_status' ? (
                 <Box
@@ -1172,7 +1212,7 @@ const TableRowItem = React.memo(
                 col === 'is_employee_used' ||
                 col === 'is_multi_site' ||
                 col === 'is_used' ||
-                col === 'require_parking_slot' || 
+                col === 'require_parking_slot' ||
                 col === 'can_parking' ||
                 col === 'is_alarm' ||
                 col === 'link_status' ||
@@ -1440,37 +1480,42 @@ const TableRowItem = React.memo(
             </TableCell>
           );
         })}
-        {isHaveCard && (
-          <TableCell>
-            <Typography variant="body2" color="text.secondary"></Typography>
-          </TableCell>
-        )}
+        {
+          isHaveCard && (
+            <TableCell>
+              <Typography variant="body2" color="text.secondary"></Typography>
+            </TableCell>
+          )
+        }
 
-        {isHaveDataQuickAccess && (
-          <TableCell>
-            <Box display="flex" alignItems="end">
-              <Tooltip title="Detail Quick Access">
-                <IconButton
-                  onClick={() => onDetailQuickAccess?.(row.id)}
-                  disableRipple
-                  sx={{
-                    color: 'white',
-                    backgroundColor: 'gray',
-                    width: 32,
-                    height: 32,
-                    padding: 0.5,
-                    borderRadius: '50%',
-                    '&:hover': { backgroundColor: 'gray', color: 'white' },
-                  }}
-                >
-                  <IconEye width={20} height={20} />
-                </IconButton>
-              </Tooltip>
-            </Box>
-          </TableCell>
-        )}
+        {
+          isHaveDataQuickAccess && (
+            <TableCell>
+              <Box display="flex" alignItems="end">
+                <Tooltip title="Detail Quick Access">
+                  <IconButton
+                    onClick={() => onDetailQuickAccess?.(row.id)}
+                    disableRipple
+                    sx={{
+                      color: 'white',
+                      backgroundColor: 'gray',
+                      width: 32,
+                      height: 32,
+                      padding: 0.5,
+                      borderRadius: '50%',
+                      '&:hover': { backgroundColor: 'gray', color: 'white' },
+                    }}
+                  >
+                    <IconEye width={20} height={20} />
+                  </IconButton>
+                </Tooltip>
+              </Box>
+            </TableCell>
+          )
+        }
 
-        {isHavePayload &&
+        {
+          isHavePayload &&
           (
             <TableCell
               sx={{
@@ -1522,46 +1567,48 @@ const TableRowItem = React.memo(
           )
         }
 
-        {isHaveAction && !isActionVisitor && (
-          <TableCell
-            sx={{
-              position: 'sticky',
-              right: 0,
-              bgcolor: 'background.paper',
-              zIndex: 2,
-              p: 0,
-              verticalAlign: 'middle',
-            }}
-          >
-            <Box
+        {
+          isHaveAction && !isActionVisitor && (
+            <TableCell
               sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: 1,
-                px: 1.5,
-                py: 1.25,
-                height: '100%',
+                position: 'sticky',
+                right: 0,
+                bgcolor: 'background.paper',
+                zIndex: 2,
+                p: 0,
+                verticalAlign: 'middle',
               }}
             >
-              {isHaveApproval ? (
-                (row as any)?.approval_status == 'Pending' ? (
-                  <>
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: 1,
-                        px: 1.5,
-                        py: 1.25,
-                        height: '100%',
-                        borderBottom: 'none',
-                      }}
-                    >
-                      {/* ✅ Accept / Denied */}
-                      <Tooltip title="Approve" arrow>
-                        {/* <Button
+              <Box
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 1,
+                  px: 1.5,
+                  py: 1.25,
+                  height: '100%',
+                }}
+              >
+                {isHaveApproval ? (
+                  (row as any)?.approval_status === 'Pending' &&
+                    (row as any)?.approval_actor_status === 'Pending' ? (
+                    <>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 1,
+                          px: 1.5,
+                          py: 1.25,
+                          height: '100%',
+                          borderBottom: 'none',
+                        }}
+                      >
+                        {/* ✅ Accept / Denied */}
+                        <Tooltip title="Approve" arrow>
+                          {/* <Button
                           variant="contained"
                           color="primary"
                           size="small"
@@ -1574,23 +1621,23 @@ const TableRowItem = React.memo(
                         >
                           Approve
                         </Button> */}
-                        <IconButton
-                          size="small"
-                          onClick={() => onAccept?.(row)}
-                          sx={{
-                            color: 'white',
-                            backgroundColor: 'primary.main',
+                          <IconButton
+                            size="small"
+                            onClick={() => onAccept?.(row)}
+                            sx={{
+                              color: 'white',
+                              backgroundColor: 'primary.main',
 
-                            borderRadius: '5px',
-                            '&:hover': { backgroundColor: 'primary.main', color: 'white' },
-                          }}
-                        >
-                          <IconCheck color="white" size={20} />
-                        </IconButton>
-                      </Tooltip>
+                              borderRadius: '5px',
+                              '&:hover': { backgroundColor: 'primary.main', color: 'white' },
+                            }}
+                          >
+                            <IconCheck color="white" size={20} />
+                          </IconButton>
+                        </Tooltip>
 
-                      <Tooltip title="Reject" arrow>
-                        {/* <Button
+                        <Tooltip title="Reject" arrow>
+                          {/* <Button
                           variant="contained"
                           color="error"
                           size="small"
@@ -1599,566 +1646,34 @@ const TableRowItem = React.memo(
                         >
                           Reject
                         </Button> */}
-                        <IconButton
-                          size="small"
-                          onClick={() => onDenied?.(row)}
-                          sx={{
-                            color: 'white',
-                            backgroundColor: 'error.main',
-                            borderRadius: '5px',
-                          }}
-                        >
-                          <IconX color="white" size={20} />
-                        </IconButton>
-                      </Tooltip>
-                    </Box>
-                  </>
-                ) : (
-                  <Box
-                    sx={{
-                      position: 'sticky',
-                      right: 0,
-                      bgcolor: 'background.paper',
-                      zIndex: 2,
-                      p: 0,
-                      verticalAlign: 'middle',
-                    }}
-                  ></Box>
-                )
-              ) : isOnlyBlacklist ? (
-                <Box>
-                  <Tooltip
-                    title={row.is_blacklist ? 'Whitelist' : 'Blacklist'}
-                    arrow
-                    placement="top"
-                    slotProps={{
-                      tooltip: {
-                        sx: {
-                          fontSize: '0.85rem',
-                          padding: '8px 14px',
-                        },
-                      },
-                    }}
-                  >
-                    <Button
-                      size="small"
-                      startIcon={row.is_blacklist ? <IconCheck /> : <IconCircleMinus />}
-                      onClick={() => onBlacklist?.(row)}
+                          <IconButton
+                            size="small"
+                            onClick={() => onDenied?.(row)}
+                            sx={{
+                              color: 'white',
+                              backgroundColor: 'error.main',
+                              borderRadius: '5px',
+                            }}
+                          >
+                            <IconX color="white" size={20} />
+                          </IconButton>
+                        </Tooltip>
+                      </Box>
+                    </>
+                  ) : (
+                    <Box
                       sx={{
-                        textTransform: 'none',
-                        borderRadius: 1,
-                        fontWeight: 500,
-                        backgroundColor: row.is_blacklist ? '#16a34a' : '#000',
-                        color: 'white',
-                        '&:hover': {
-                          backgroundColor: row.is_blacklist ? '#15803d' : '#000',
-                          opacity: 0.8,
-                        },
+                        position: 'sticky',
+                        right: 0,
+                        bgcolor: 'background.paper',
+                        zIndex: 2,
+                        p: 0,
+                        verticalAlign: 'middle',
                       }}
-                    >
-                      {row.is_blacklist ? 'Whitelist' : 'Blacklist'}
-                    </Button>
-                  </Tooltip>
-                </Box>
-              ) : isHaveAccess ? (
-                <TableCell
-                  sx={{
-                    position: 'sticky',
-                    right: 0,
-                    bgcolor: 'background.paper',
-                    zIndex: 2,
-                    p: 0,
-                    verticalAlign: '',
-                    textAlign: 'center',
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                  }}
-                >
-                  {getAccessActions(row)}
-                </TableCell>
-              ) : isHaveGenerateApiKey ? (
-                <>
-                  <Tooltip title="Generate New API Key" arrow>
-                    <IconButton
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onGenerateApiKey?.(row);
-                      }}
-                      disableRipple
-                      sx={{
-                        color: 'white',
-                        backgroundColor: '#055499',
-                        width: 28,
-                        height: 28,
-                        p: 0.5,
-                        borderRadius: '50%',
-                        '&:hover': {
-                          backgroundColor: '#033d70',
-                          color: 'white',
-                        },
-                      }}
-                    >
-                      <IconRefresh width={14} height={14} />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title="Edit" arrow>
-                    <IconButton
-                      onClick={() => onEdit?.(row)}
-                      disableRipple
-                      sx={{
-                        color: 'white',
-                        backgroundColor: '#FA896B',
-                        width: 28,
-                        height: 28,
-                        p: 0.5,
-                        borderRadius: '50%',
-                        '&:hover': { backgroundColor: '#e06f52', color: 'white' },
-                      }}
-                    >
-                      <IconPencil width={14} height={14} />
-                    </IconButton>
-                  </Tooltip>
-
-                  {/* 🗑 Delete */}
-                  {/* <Tooltip title="Delete" arrow>
-                    <IconButton
-                      onClick={() => onDelete?.(row)}
-                      disableRipple
-                      sx={{
-                        color: 'white',
-                        backgroundColor: 'error.main',
-                        width: 28,
-                        height: 28,
-                        p: 0.5,
-                        borderRadius: '50%',
-                        '&:hover': {
-                          backgroundColor: 'rgba(255, 0, 0, 0.7)',
-                          color: 'white',
-                        },
-                      }}
-                    >
-                      <IconTrash width={14} height={14} />
-                    </IconButton>
-                  </Tooltip> */}
-                </>
-              ) : isHaveDuplicate ? (
-                <Box
-                  sx={{
-                    display: 'flex',
-                    gap: '2px',
-                    borderBottom: 'none !important',
-                    padding: '0px !important',
-                  }}
-                >
-                  <Tooltip title="Duplicate Visitor Type" arrow>
-                    <IconButton
-                      onClick={() => onDuplicate?.(row)}
-                      disableRipple
-                      sx={{
-                        bgcolor: 'success.lighter',
-                        color: 'success.main',
-                        borderRadius: '50%',
-                        border: '1px solid',
-                        borderColor: 'success.main',
-                        width: 31,
-                        height: 31,
-                        transition: 'all .2s ease',
-                        '&:hover': {
-                          bgcolor: 'success.main',
-                          color: 'white',
-                          transform: 'scale(1.05)',
-                        },
-                      }}
-                    >
-                      <IconCopyPlus width={18} height={18} />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title="Edit" arrow>
-                    <IconButton
-                      onClick={() => onEdit?.(row)}
-                      disableRipple
-                      sx={{
-                        color: 'white',
-                        backgroundColor: '#FA896B',
-                        width: 28,
-                        height: 28,
-                        p: 0.5,
-                        borderRadius: '50%',
-                        '&:hover': { backgroundColor: '#e06f52', color: 'white' },
-                      }}
-                    >
-                      <IconPencil width={14} height={14} />
-                    </IconButton>
-                  </Tooltip>
-
-                  {/* 🗑 Delete */}
-                  <Tooltip title={t('delete')} arrow>
-                    <IconButton
-                      onClick={() => onDelete?.(row)}
-                      disableRipple
-                      sx={{
-                        color: 'white',
-                        backgroundColor: 'error.main',
-                        width: 28,
-                        height: 28,
-                        p: 0.5,
-                        borderRadius: '50%',
-                        '&:hover': {
-                          backgroundColor: 'rgba(255, 0, 0, 0.7)',
-                          color: 'white',
-                        },
-                      }}
-                    >
-                      <IconTrash width={14} height={14} />
-                    </IconButton>
-                  </Tooltip>
-                </Box>
-              ) : isHaveView ? (
-                <>
-                  <Tooltip title="View Invitation" arrow>
-                    <IconButton
-                      onClick={() => onView?.(row)}
-                      disableRipple
-                      sx={{
-                        color: 'white',
-                        backgroundColor: 'gray !important',
-                        width: 28,
-                        height: 28,
-                        padding: 0.5,
-                        borderRadius: '50%',
-                        '&:hover': {
-                          backgroundColor: 'success.dark',
-                          color: 'white',
-                        },
-                      }}
-                    >
-                      <RemoveRedEyeIcon width={18} height={18} />
-                    </IconButton>
-                  </Tooltip>
-                </>
-              ) : isHavePermission ? (
-                <>
-                  <Tooltip title="Edit" arrow>
-                    <IconButton
-                      onClick={() => onEdit?.(row)}
-                      disableRipple
-                      sx={{
-                        color: 'white',
-                        backgroundColor: '#FA896B',
-                        width: 28,
-                        height: 28,
-                        p: 0.5,
-                        borderRadius: '50%',
-                        '&:hover': { backgroundColor: '#e06f52', color: 'white' },
-                      }}
-                    >
-                      <IconPencil width={14} height={14} />
-                    </IconButton>
-                  </Tooltip>
-
-                  {/* 🗑 Delete */}
-                  <Tooltip title={t('delete')} arrow>
-                    <IconButton
-                      onClick={() => onDelete?.(row)}
-                      disableRipple
-                      sx={{
-                        color: 'white',
-                        backgroundColor: 'error.main',
-                        width: 28,
-                        height: 28,
-                        p: 0.5,
-                        borderRadius: '50%',
-                        '&:hover': {
-                          backgroundColor: 'rgba(255, 0, 0, 0.7)',
-                          color: 'white',
-                        },
-                      }}
-                    >
-                      <IconTrash width={14} height={14} />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title="Permission" arrow>
-                    <Button
-                      onClick={() => onPermission?.(row)}
-                      disableRipple
-                      sx={{
-                        color: 'white',
-                      }}
-                      variant="contained"
-                      color="primary"
-                    >
-                      Permission
-                    </Button>
-                  </Tooltip>
-                </>
-              ) : isHaveViewAndAction ? (
-                <>
-                  <Tooltip title="View Detail Schedule" arrow>
-                    <IconButton
-                      onClick={() => onView?.(row)}
-                      disableRipple
-                      sx={{
-                        color: 'white',
-                        backgroundColor: 'gray !important',
-                        width: 28,
-                        height: 28,
-                        padding: 0.5,
-                        borderRadius: '50%',
-                        '&:hover': {
-                          backgroundColor: 'success.dark',
-                          color: 'white',
-                        },
-                      }}
-                    >
-                      <RemoveRedEyeIcon width={18} height={18} />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title="Edit" arrow>
-                    <IconButton
-                      onClick={() => onEdit?.(row)}
-                      disableRipple
-                      sx={{
-                        color: 'white',
-                        backgroundColor: '#FA896B',
-                        width: 28,
-                        height: 28,
-                        p: 0.5,
-                        borderRadius: '50%',
-                        '&:hover': { backgroundColor: '#e06f52', color: 'white' },
-                      }}
-                    >
-                      <IconPencil width={14} height={14} />
-                    </IconButton>
-                  </Tooltip>
-
-                  {/* 🗑 Delete */}
-                  <Tooltip title={t('delete')} arrow>
-                    <IconButton
-                      onClick={() => onDelete?.(row)}
-                      disableRipple
-                      sx={{
-                        color: 'white',
-                        backgroundColor: 'error.main',
-                        width: 28,
-                        height: 28,
-                        p: 0.5,
-                        borderRadius: '50%',
-                        '&:hover': {
-                          backgroundColor: 'rgba(255, 0, 0, 0.7)',
-                          color: 'white',
-                        },
-                      }}
-                    >
-                      <IconTrash width={14} height={14} />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip title="Sync Visitor Type">
-                    <IconButton
-                      onClick={() => onView?.(row)}
-                      disableRipple
-                      sx={{
-                        color: 'white',
-                        backgroundColor: 'gray !important',
-                        width: 28,
-                        height: 28,
-                        padding: 0.5,
-                        borderRadius: '50%',
-                        '&:hover': {
-                          backgroundColor: 'success.dark',
-                          color: 'white',
-                        },
-                      }}
-                    >
-                      <IconRefresh width={18} height={18} />
-                    </IconButton>
-                  </Tooltip>
-                </>
-              ) : isBlacklistAction ? (
-                <>
-                  <Tooltip title="Edit" arrow>
-                    <IconButton
-                      onClick={() => onEdit?.(row)}
-                      disableRipple
-                      sx={{
-                        color: 'white',
-                        backgroundColor: '#FA896B',
-                        width: 28,
-                        height: 28,
-                        p: 0.5,
-                        borderRadius: '50%',
-                        '&:hover': { backgroundColor: '#e06f52', color: 'white' },
-                      }}
-                    >
-                      <IconPencil width={14} height={14} />
-                    </IconButton>
-                  </Tooltip>
-
-                  {/* 🗑 Delete */}
-                  <Tooltip title="Delete" arrow>
-                    <IconButton
-                      onClick={() => onDelete?.(row)}
-                      disableRipple
-                      sx={{
-                        color: 'white',
-                        backgroundColor: 'error.main',
-                        width: 28,
-                        height: 28,
-                        p: 0.5,
-                        borderRadius: '50%',
-                        '&:hover': {
-                          backgroundColor: 'rgba(255, 0, 0, 0.7)',
-                          color: 'white',
-                        },
-                      }}
-                    >
-                      <IconTrash width={14} height={14} />
-                    </IconButton>
-                  </Tooltip>
-                  <Tooltip
-                    title={row.is_blacklist ? 'Whitelist' : 'Blacklist'}
-                    arrow
-                    placement="top"
-                    slotProps={{
-                      tooltip: {
-                        sx: {
-                          fontSize: '0.85rem',
-                          padding: '8px 14px',
-                        },
-                      },
-                    }}
-                  >
-                    <Button
-                      size="small"
-                      startIcon={row.is_blacklist ? <IconCheck /> : <IconCircleMinus />}
-                      onClick={() => onBlacklist?.(row)}
-                      sx={{
-                        textTransform: 'none',
-                        borderRadius: 1,
-                        fontWeight: 500,
-                        backgroundColor: row.is_blacklist ? '#16a34a' : '#000',
-                        color: 'white',
-                        '&:hover': {
-                          backgroundColor: row.is_blacklist ? '#15803d' : '#000',
-                          opacity: 0.8,
-                        },
-                      }}
-                    >
-                      {row.is_blacklist ? 'Whitelist' : 'Blacklist'}
-                    </Button>
-                  </Tooltip>
-                </>
-              ) : isActionListVisitor ? (
-                <>
-                  <Tooltip
-                    title="Blacklist"
-                    arrow
-                    placement="top"
-                    slotProps={{
-                      tooltip: {
-                        sx: {
-                          fontSize: '0.8rem',
-                          padding: '8px 14px',
-                        },
-                      },
-                    }}
-                  >
-                    <Button
-                      // variant="contained"
-                      // color="error"
-                      size="small"
-                      startIcon={<IconXboxX />}
-                      // onClick={() => onBlock?.(row)}
-                      sx={{
-                        textTransform: 'none',
-                        borderRadius: 1,
-                        fontWeight: 500,
-                        backgroundColor: '#6B0000',
-                        color: 'white',
-                        '&:hover': { backgroundColor: '#000 ', opacity: 0.8 },
-                      }}
-                    >
-                      Blacklist
-                    </Button>
-                  </Tooltip>
-                  <Tooltip
-                    title="Sign alert to visitor"
-                    arrow
-                    placement="top"
-                    slotProps={{
-                      tooltip: {
-                        sx: {
-                          fontSize: '0.8rem',
-                          padding: '8px 14px',
-                        },
-                      },
-                    }}
-                  >
-                    <Button
-                      // variant="contained"
-                      // color="error"
-                      size="small"
-                      startIcon={<IconAlertSquare />}
-                      // onClick={() => onBlock?.(row)} // optional trigger
-                      sx={{
-                        textTransform: 'none',
-                        borderRadius: 1,
-                        fontWeight: 500,
-                        backgroundColor: '#FFC107',
-                        // width: '100%',
-                        px: 1,
-                        textWrap: 'nowrap',
-                        color: 'white',
-                        '&:hover': { backgroundColor: '#FFC107 ', opacity: 0.8 },
-                      }}
-                    >
-                      Sign Alert
-                    </Button>
-                  </Tooltip>
-                </>
-              ) : (
-                <Box display="flex" gap={0.5}>
-                  {isHaveSettingOperator &&
-                    (row.group_id?.toUpperCase() === GroupRoleId.OperatorAdmin ||
-                      row.group_id?.toUpperCase() === GroupRoleId.OperatorVMS) && (
-                      <Tooltip title="Setting" arrow>
-                        <IconButton
-                          onClick={() => onSettingOperator?.(row)}
-                          disableRipple
-                          sx={{
-                            color: 'white',
-                            backgroundColor: '#000',
-                            width: 28,
-                            height: 28,
-                            p: 0.5,
-                            borderRadius: '50%',
-                            '&:hover': { backgroundColor: '#000', color: 'white' },
-                          }}
-                        >
-                          <IconSettings width={14} height={14} />
-                        </IconButton>
-                      </Tooltip>
-                    )}
-
-                  {isCopy && (
-                    <Tooltip title="Copy" arrow>
-                      <IconButton
-                        onClick={() => onCopy?.(row)}
-                        disableRipple
-                        sx={{
-                          color: 'white',
-                          backgroundColor: 'gray',
-                          width: 28,
-                          height: 28,
-                          p: 0.5,
-                          borderRadius: '50%',
-                          '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.7)', color: 'white' },
-                        }}
-                      >
-                        <IconCopy width={14} height={14} />
-                      </IconButton>
-                    </Tooltip>
-                  )}
-                  {isHaveBlacklist && (
+                    ></Box>
+                  )
+                ) : isOnlyBlacklist ? (
+                  <Box>
                     <Tooltip
                       title={row.is_blacklist ? 'Whitelist' : 'Blacklist'}
                       arrow
@@ -2191,123 +1706,68 @@ const TableRowItem = React.memo(
                         {row.is_blacklist ? 'Whitelist' : 'Blacklist'}
                       </Button>
                     </Tooltip>
-                  )}
-
-                  {/* {isHaveAssign && ( */}
-
-                  {isHaveAssign &&
-                    (row.group_name === 'Manager' ||
-                      row.group_name === 'Admin' ||
-                      row.group_name === 'Operator VMS') &&
-                    !row.employee_linked && (
-                      <Tooltip title="Assign Employee" arrow placement="top">
-                        <Button
-                          onClick={() => onAssign?.(row)}
-                          disableRipple
-                          variant="contained"
-                          sx={{
-                            color: 'white',
-
-                            // width: 28,
-                            // height: 28,
-                            // p: 0.5,
-                            // borderRadius: '50%',
-                          }}
-                        >
-                          Assign Employee
-                        </Button>
-                      </Tooltip>
-                    )}
-
-                  {/* {row.group_name === 'Manager' && row.employee_linked && (
-                  {isHaveUnAssign && ( */}
-                  {isHaveUnAssign &&
-                    (row.group_name === 'Manager' ||
-                      row.group_name === 'Admin' ||
-                      row.group_name === 'Operator VMS') &&
-                    row.employee_linked && (
-                      <Tooltip title="Unassign Employee" arrow placement="top">
-                        <Button
-                          onClick={() => onUnAssign?.(row)}
-                          disableRipple
-                          variant="contained"
-                          color="secondary"
-                          sx={{
-                            color: 'white',
-
-                            // width: 28,
-                            // height: 28,
-                            // p: 0.5,
-                            // borderRadius: '50%',
-                          }}
-                        >
-                          Unassign Employee
-                        </Button>
-                      </Tooltip>
-                    )}
-
-                  {isHaveAssignTracking && (
-                    <Tooltip title="Assign Tracking BLE" arrow placement="top">
-                      <Button
-                        onClick={() => onAssignTracking?.(row)}
+                  </Box>
+                ) : isHaveAccess ? (
+                  <TableCell
+                    sx={{
+                      position: 'sticky',
+                      right: 0,
+                      bgcolor: 'background.paper',
+                      zIndex: 2,
+                      p: 0,
+                      verticalAlign: '',
+                      textAlign: 'center',
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                    }}
+                  >
+                    {getAccessActions(row)}
+                  </TableCell>
+                ) : isHaveGenerateApiKey ? (
+                  <>
+                    <Tooltip title="Generate New API Key" arrow>
+                      <IconButton
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onGenerateApiKey?.(row);
+                        }}
                         disableRipple
-                        variant="contained"
-                        // color="secondary"
                         sx={{
                           color: 'white',
-                          backgroundColor: '#000',
-                          // width: 28,
-                          // height: 28,
-                          // p: 0.5,
-                          // borderRadius: '50%',
+                          backgroundColor: '#055499',
+                          width: 28,
+                          height: 28,
+                          p: 0.5,
+                          borderRadius: '50%',
+                          '&:hover': {
+                            backgroundColor: '#033d70',
+                            color: 'white',
+                          },
                         }}
                       >
-                        Assign Tracking
-                      </Button>
+                        <IconRefresh width={14} height={14} />
+                      </IconButton>
                     </Tooltip>
-                  )}
-
-                  {isHaveAssignParking && (
-                    <Tooltip title="Assign Parking" arrow placement="top">
-                      <Button
-                        onClick={() => onAssignParking?.(row)}
+                    <Tooltip title="Edit" arrow>
+                      <IconButton
+                        onClick={() => onEdit?.(row)}
                         disableRipple
-                        variant="contained"
-                        // color="secondary"
                         sx={{
                           color: 'white',
-                          backgroundColor: 'gray',
-                          // width: 28,
-                          // height: 28,
-                          // p: 0.5,
-                          // borderRadius: '50%',
+                          backgroundColor: '#FA896B',
+                          width: 28,
+                          height: 28,
+                          p: 0.5,
+                          borderRadius: '50%',
+                          '&:hover': { backgroundColor: '#e06f52', color: 'white' },
                         }}
                       >
-                        Assign Parking
-                      </Button>
+                        <IconPencil width={14} height={14} />
+                      </IconButton>
                     </Tooltip>
-                  )}
 
-                  <Tooltip title="Edit" arrow>
-                    <IconButton
-                      onClick={() => onEdit?.(row)}
-                      disableRipple
-                      sx={{
-                        color: 'white',
-                        backgroundColor: '#FA896B',
-                        width: 28,
-                        height: 28,
-                        p: 0.5,
-                        borderRadius: '50%',
-                        '&:hover': { backgroundColor: '#e06f52', color: 'white' },
-                      }}
-                    >
-                      <IconPencil width={14} height={14} />
-                    </IconButton>
-                  </Tooltip>
-
-                  {/* 🗑 Delete */}
-                  <Tooltip title="Delete" arrow>
+                    {/* 🗑 Delete */}
+                    {/* <Tooltip title="Delete" arrow>
                     <IconButton
                       onClick={() => onDelete?.(row)}
                       disableRipple
@@ -2326,12 +1786,599 @@ const TableRowItem = React.memo(
                     >
                       <IconTrash width={14} height={14} />
                     </IconButton>
-                  </Tooltip>
-                </Box>
-              )}
-            </Box>
-          </TableCell>
-        )
+                  </Tooltip> */}
+                  </>
+                ) : isHaveDuplicate ? (
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      gap: '2px',
+                      borderBottom: 'none !important',
+                      padding: '0px !important',
+                    }}
+                  >
+                    <Tooltip title="Duplicate Visitor Type" arrow>
+                      <IconButton
+                        onClick={() => onDuplicate?.(row)}
+                        disableRipple
+                        sx={{
+                          bgcolor: 'success.lighter',
+                          color: 'success.main',
+                          borderRadius: '50%',
+                          border: '1px solid',
+                          borderColor: 'success.main',
+                          width: 31,
+                          height: 31,
+                          transition: 'all .2s ease',
+                          '&:hover': {
+                            bgcolor: 'success.main',
+                            color: 'white',
+                            transform: 'scale(1.05)',
+                          },
+                        }}
+                      >
+                        <IconCopyPlus width={18} height={18} />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Edit" arrow>
+                      <IconButton
+                        onClick={() => onEdit?.(row)}
+                        disableRipple
+                        sx={{
+                          color: 'white',
+                          backgroundColor: '#FA896B',
+                          width: 28,
+                          height: 28,
+                          p: 0.5,
+                          borderRadius: '50%',
+                          '&:hover': { backgroundColor: '#e06f52', color: 'white' },
+                        }}
+                      >
+                        <IconPencil width={14} height={14} />
+                      </IconButton>
+                    </Tooltip>
+
+                    {/* 🗑 Delete */}
+                    <Tooltip title={t('delete')} arrow>
+                      <IconButton
+                        onClick={() => onDelete?.(row)}
+                        disableRipple
+                        sx={{
+                          color: 'white',
+                          backgroundColor: 'error.main',
+                          width: 28,
+                          height: 28,
+                          p: 0.5,
+                          borderRadius: '50%',
+                          '&:hover': {
+                            backgroundColor: 'rgba(255, 0, 0, 0.7)',
+                            color: 'white',
+                          },
+                        }}
+                      >
+                        <IconTrash width={14} height={14} />
+                      </IconButton>
+                    </Tooltip>
+                  </Box>
+                ) : isHaveView ? (
+                  <>
+                    <Tooltip title="View Invitation" arrow>
+                      <IconButton
+                        onClick={() => onView?.(row)}
+                        disableRipple
+                        sx={{
+                          color: 'white',
+                          backgroundColor: 'gray !important',
+                          width: 28,
+                          height: 28,
+                          padding: 0.5,
+                          borderRadius: '50%',
+                          '&:hover': {
+                            backgroundColor: 'success.dark',
+                            color: 'white',
+                          },
+                        }}
+                      >
+                        <RemoveRedEyeIcon width={18} height={18} />
+                      </IconButton>
+                    </Tooltip>
+                  </>
+                ) : isHavePermission ? (
+                  <>
+                    <Tooltip title="Edit" arrow>
+                      <IconButton
+                        onClick={() => onEdit?.(row)}
+                        disableRipple
+                        sx={{
+                          color: 'white',
+                          backgroundColor: '#FA896B',
+                          width: 28,
+                          height: 28,
+                          p: 0.5,
+                          borderRadius: '50%',
+                          '&:hover': { backgroundColor: '#e06f52', color: 'white' },
+                        }}
+                      >
+                        <IconPencil width={14} height={14} />
+                      </IconButton>
+                    </Tooltip>
+
+                    {/* 🗑 Delete */}
+                    <Tooltip title={t('delete')} arrow>
+                      <IconButton
+                        onClick={() => onDelete?.(row)}
+                        disableRipple
+                        sx={{
+                          color: 'white',
+                          backgroundColor: 'error.main',
+                          width: 28,
+                          height: 28,
+                          p: 0.5,
+                          borderRadius: '50%',
+                          '&:hover': {
+                            backgroundColor: 'rgba(255, 0, 0, 0.7)',
+                            color: 'white',
+                          },
+                        }}
+                      >
+                        <IconTrash width={14} height={14} />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Permission" arrow>
+                      <Button
+                        onClick={() => onPermission?.(row)}
+                        disableRipple
+                        sx={{
+                          color: 'white',
+                        }}
+                        variant="contained"
+                        color="primary"
+                      >
+                        Permission
+                      </Button>
+                    </Tooltip>
+                  </>
+                ) : isHaveViewAndAction ? (
+                  <>
+                    <Tooltip title="View Detail Schedule" arrow>
+                      <IconButton
+                        onClick={() => onView?.(row)}
+                        disableRipple
+                        sx={{
+                          color: 'white',
+                          backgroundColor: 'gray !important',
+                          width: 28,
+                          height: 28,
+                          padding: 0.5,
+                          borderRadius: '50%',
+                          '&:hover': {
+                            backgroundColor: 'success.dark',
+                            color: 'white',
+                          },
+                        }}
+                      >
+                        <RemoveRedEyeIcon width={18} height={18} />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Edit" arrow>
+                      <IconButton
+                        onClick={() => onEdit?.(row)}
+                        disableRipple
+                        sx={{
+                          color: 'white',
+                          backgroundColor: '#FA896B',
+                          width: 28,
+                          height: 28,
+                          p: 0.5,
+                          borderRadius: '50%',
+                          '&:hover': { backgroundColor: '#e06f52', color: 'white' },
+                        }}
+                      >
+                        <IconPencil width={14} height={14} />
+                      </IconButton>
+                    </Tooltip>
+
+                    {/* 🗑 Delete */}
+                    <Tooltip title={t('delete')} arrow>
+                      <IconButton
+                        onClick={() => onDelete?.(row)}
+                        disableRipple
+                        sx={{
+                          color: 'white',
+                          backgroundColor: 'error.main',
+                          width: 28,
+                          height: 28,
+                          p: 0.5,
+                          borderRadius: '50%',
+                          '&:hover': {
+                            backgroundColor: 'rgba(255, 0, 0, 0.7)',
+                            color: 'white',
+                          },
+                        }}
+                      >
+                        <IconTrash width={14} height={14} />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip title="Sync Visitor Type">
+                      <IconButton
+                        onClick={() => onView?.(row)}
+                        disableRipple
+                        sx={{
+                          color: 'white',
+                          backgroundColor: 'gray !important',
+                          width: 28,
+                          height: 28,
+                          padding: 0.5,
+                          borderRadius: '50%',
+                          '&:hover': {
+                            backgroundColor: 'success.dark',
+                            color: 'white',
+                          },
+                        }}
+                      >
+                        <IconRefresh width={18} height={18} />
+                      </IconButton>
+                    </Tooltip>
+                  </>
+                ) : isBlacklistAction ? (
+                  <>
+                    <Tooltip title="Edit" arrow>
+                      <IconButton
+                        onClick={() => onEdit?.(row)}
+                        disableRipple
+                        sx={{
+                          color: 'white',
+                          backgroundColor: '#FA896B',
+                          width: 28,
+                          height: 28,
+                          p: 0.5,
+                          borderRadius: '50%',
+                          '&:hover': { backgroundColor: '#e06f52', color: 'white' },
+                        }}
+                      >
+                        <IconPencil width={14} height={14} />
+                      </IconButton>
+                    </Tooltip>
+
+                    {/* 🗑 Delete */}
+                    <Tooltip title="Delete" arrow>
+                      <IconButton
+                        onClick={() => onDelete?.(row)}
+                        disableRipple
+                        sx={{
+                          color: 'white',
+                          backgroundColor: 'error.main',
+                          width: 28,
+                          height: 28,
+                          p: 0.5,
+                          borderRadius: '50%',
+                          '&:hover': {
+                            backgroundColor: 'rgba(255, 0, 0, 0.7)',
+                            color: 'white',
+                          },
+                        }}
+                      >
+                        <IconTrash width={14} height={14} />
+                      </IconButton>
+                    </Tooltip>
+                    <Tooltip
+                      title={row.is_blacklist ? 'Whitelist' : 'Blacklist'}
+                      arrow
+                      placement="top"
+                      slotProps={{
+                        tooltip: {
+                          sx: {
+                            fontSize: '0.85rem',
+                            padding: '8px 14px',
+                          },
+                        },
+                      }}
+                    >
+                      <Button
+                        size="small"
+                        startIcon={row.is_blacklist ? <IconCheck /> : <IconCircleMinus />}
+                        onClick={() => onBlacklist?.(row)}
+                        sx={{
+                          textTransform: 'none',
+                          borderRadius: 1,
+                          fontWeight: 500,
+                          backgroundColor: row.is_blacklist ? '#16a34a' : '#000',
+                          color: 'white',
+                          '&:hover': {
+                            backgroundColor: row.is_blacklist ? '#15803d' : '#000',
+                            opacity: 0.8,
+                          },
+                        }}
+                      >
+                        {row.is_blacklist ? 'Whitelist' : 'Blacklist'}
+                      </Button>
+                    </Tooltip>
+                  </>
+                ) : isActionListVisitor ? (
+                  <>
+                    <Tooltip
+                      title="Blacklist"
+                      arrow
+                      placement="top"
+                      slotProps={{
+                        tooltip: {
+                          sx: {
+                            fontSize: '0.8rem',
+                            padding: '8px 14px',
+                          },
+                        },
+                      }}
+                    >
+                      <Button
+                        // variant="contained"
+                        // color="error"
+                        size="small"
+                        startIcon={<IconXboxX />}
+                        // onClick={() => onBlock?.(row)}
+                        sx={{
+                          textTransform: 'none',
+                          borderRadius: 1,
+                          fontWeight: 500,
+                          backgroundColor: '#6B0000',
+                          color: 'white',
+                          '&:hover': { backgroundColor: '#000 ', opacity: 0.8 },
+                        }}
+                      >
+                        Blacklist
+                      </Button>
+                    </Tooltip>
+                    <Tooltip
+                      title="Sign alert to visitor"
+                      arrow
+                      placement="top"
+                      slotProps={{
+                        tooltip: {
+                          sx: {
+                            fontSize: '0.8rem',
+                            padding: '8px 14px',
+                          },
+                        },
+                      }}
+                    >
+                      <Button
+                        // variant="contained"
+                        // color="error"
+                        size="small"
+                        startIcon={<IconAlertSquare />}
+                        // onClick={() => onBlock?.(row)} // optional trigger
+                        sx={{
+                          textTransform: 'none',
+                          borderRadius: 1,
+                          fontWeight: 500,
+                          backgroundColor: '#FFC107',
+                          // width: '100%',
+                          px: 1,
+                          textWrap: 'nowrap',
+                          color: 'white',
+                          '&:hover': { backgroundColor: '#FFC107 ', opacity: 0.8 },
+                        }}
+                      >
+                        Sign Alert
+                      </Button>
+                    </Tooltip>
+                  </>
+                ) : (
+                  <Box display="flex" gap={0.5}>
+                    {isHaveSettingOperator &&
+                      (row.group_id?.toUpperCase() === GroupRoleId.OperatorAdmin ||
+                        row.group_id?.toUpperCase() === GroupRoleId.OperatorVMS) && (
+                        <Tooltip title="Setting" arrow>
+                          <IconButton
+                            onClick={() => onSettingOperator?.(row)}
+                            disableRipple
+                            sx={{
+                              color: 'white',
+                              backgroundColor: '#000',
+                              width: 28,
+                              height: 28,
+                              p: 0.5,
+                              borderRadius: '50%',
+                              '&:hover': { backgroundColor: '#000', color: 'white' },
+                            }}
+                          >
+                            <IconSettings width={14} height={14} />
+                          </IconButton>
+                        </Tooltip>
+                      )}
+
+                    {isCopy && (
+                      <Tooltip title="Copy" arrow>
+                        <IconButton
+                          onClick={() => onCopy?.(row)}
+                          disableRipple
+                          sx={{
+                            color: 'white',
+                            backgroundColor: 'gray',
+                            width: 28,
+                            height: 28,
+                            p: 0.5,
+                            borderRadius: '50%',
+                            '&:hover': { backgroundColor: 'rgba(0, 0, 0, 0.7)', color: 'white' },
+                          }}
+                        >
+                          <IconCopy width={14} height={14} />
+                        </IconButton>
+                      </Tooltip>
+                    )}
+                    {isHaveBlacklist && (
+                      <Tooltip
+                        title={row.is_blacklist ? 'Whitelist' : 'Blacklist'}
+                        arrow
+                        placement="top"
+                        slotProps={{
+                          tooltip: {
+                            sx: {
+                              fontSize: '0.85rem',
+                              padding: '8px 14px',
+                            },
+                          },
+                        }}
+                      >
+                        <Button
+                          size="small"
+                          startIcon={row.is_blacklist ? <IconCheck /> : <IconCircleMinus />}
+                          onClick={() => onBlacklist?.(row)}
+                          sx={{
+                            textTransform: 'none',
+                            borderRadius: 1,
+                            fontWeight: 500,
+                            backgroundColor: row.is_blacklist ? '#16a34a' : '#000',
+                            color: 'white',
+                            '&:hover': {
+                              backgroundColor: row.is_blacklist ? '#15803d' : '#000',
+                              opacity: 0.8,
+                            },
+                          }}
+                        >
+                          {row.is_blacklist ? 'Whitelist' : 'Blacklist'}
+                        </Button>
+                      </Tooltip>
+                    )}
+
+                    {/* {isHaveAssign && ( */}
+
+                    {isHaveAssign &&
+                      (row.group_name === 'Manager' ||
+                        row.group_name === 'Admin' ||
+                        row.group_name === 'Operator VMS') &&
+                      !row.employee_linked && (
+                        <Tooltip title="Assign Employee" arrow placement="top">
+                          <Button
+                            onClick={() => onAssign?.(row)}
+                            disableRipple
+                            variant="contained"
+                            sx={{
+                              color: 'white',
+
+                              // width: 28,
+                              // height: 28,
+                              // p: 0.5,
+                              // borderRadius: '50%',
+                            }}
+                          >
+                            Assign Employee
+                          </Button>
+                        </Tooltip>
+                      )}
+
+                    {/* {row.group_name === 'Manager' && row.employee_linked && (
+                  {isHaveUnAssign && ( */}
+                    {isHaveUnAssign &&
+                      (row.group_name === 'Manager' ||
+                        row.group_name === 'Admin' ||
+                        row.group_name === 'Operator VMS') &&
+                      row.employee_linked && (
+                        <Tooltip title="Unassign Employee" arrow placement="top">
+                          <Button
+                            onClick={() => onUnAssign?.(row)}
+                            disableRipple
+                            variant="contained"
+                            color="secondary"
+                            sx={{
+                              color: 'white',
+
+                              // width: 28,
+                              // height: 28,
+                              // p: 0.5,
+                              // borderRadius: '50%',
+                            }}
+                          >
+                            Unassign Employee
+                          </Button>
+                        </Tooltip>
+                      )}
+
+                    {isHaveAssignTracking && (
+                      <Tooltip title="Assign Tracking BLE" arrow placement="top">
+                        <Button
+                          onClick={() => onAssignTracking?.(row)}
+                          disableRipple
+                          variant="contained"
+                          // color="secondary"
+                          sx={{
+                            color: 'white',
+                            backgroundColor: '#000',
+                            // width: 28,
+                            // height: 28,
+                            // p: 0.5,
+                            // borderRadius: '50%',
+                          }}
+                        >
+                          Assign Tracking
+                        </Button>
+                      </Tooltip>
+                    )}
+
+                    {isHaveAssignParking && (
+                      <Tooltip title="Assign Parking" arrow placement="top">
+                        <Button
+                          onClick={() => onAssignParking?.(row)}
+                          disableRipple
+                          variant="contained"
+                          // color="secondary"
+                          sx={{
+                            color: 'white',
+                            backgroundColor: 'gray',
+                            // width: 28,
+                            // height: 28,
+                            // p: 0.5,
+                            // borderRadius: '50%',
+                          }}
+                        >
+                          Assign Parking
+                        </Button>
+                      </Tooltip>
+                    )}
+
+                    <Tooltip title="Edit" arrow>
+                      <IconButton
+                        onClick={() => onEdit?.(row)}
+                        disableRipple
+                        sx={{
+                          color: 'white',
+                          backgroundColor: '#FA896B',
+                          width: 28,
+                          height: 28,
+                          p: 0.5,
+                          borderRadius: '50%',
+                          '&:hover': { backgroundColor: '#e06f52', color: 'white' },
+                        }}
+                      >
+                        <IconPencil width={14} height={14} />
+                      </IconButton>
+                    </Tooltip>
+
+                    {/* 🗑 Delete */}
+                    <Tooltip title="Delete" arrow>
+                      <IconButton
+                        onClick={() => onDelete?.(row)}
+                        disableRipple
+                        sx={{
+                          color: 'white',
+                          backgroundColor: 'error.main',
+                          width: 28,
+                          height: 28,
+                          p: 0.5,
+                          borderRadius: '50%',
+                          '&:hover': {
+                            backgroundColor: 'rgba(255, 0, 0, 0.7)',
+                            color: 'white',
+                          },
+                        }}
+                      >
+                        <IconTrash width={14} height={14} />
+                      </IconButton>
+                    </Tooltip>
+                  </Box>
+                )}
+              </Box>
+            </TableCell>
+          )
         }
         {
           isHaveActionRevoke && !isActionVisitor && (

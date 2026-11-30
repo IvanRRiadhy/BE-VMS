@@ -28,7 +28,6 @@ interface DashboardScheduleParams {
   today?: boolean;
 }
 
-
 export const getDashboardSchedule = async (params?: DashboardScheduleParams): Promise<any> => {
   try {
     const response = await axiosInstance.get('/dashboard-visitor/my-visitor-schedule', {
@@ -196,6 +195,16 @@ export const getCurrentlyVisiting = async (options?: {
       params,
     });
 
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+// get parking employee
+export const getParkingEmployee = async (): Promise<any> => {
+  try {
+    const response = await axiosInstance.get('/dashboard/parking');
     return response.data;
   } catch (error) {
     throw error;

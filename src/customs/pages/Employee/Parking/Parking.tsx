@@ -102,6 +102,7 @@ import {
 import PageContainer from 'src/components/container/PageContainer';
 import { DynamicTable } from 'src/customs/components/table/DynamicTable';
 import { useInvitationVisitorTypeVehicles } from 'src/hooks/Invitation/useInvitationVisitorTypeVehicles';
+import { formatDateTime } from 'src/utils/formatDatePeriodEnd';
 
 interface ParkingActivity {
   id: number;
@@ -307,6 +308,27 @@ const Parking = () => {
     );
   };
 
+  const parkingData = vehicleOptions.map((item: any) => ({
+    vehicle_type: item.vehicle_type,
+    visitor_plate: item.visitor_plate,
+    maps_url: item.maps_url,
+
+    visitor_status: item.status
+      ? item.status.charAt(0).toUpperCase() + item.status.slice(1)
+      : '-',
+    area_name: item.area_name,
+    area_code: item.area_code,
+    area_block_name: item.area_block_name,
+    area_block_code: item.area_block_code,
+    slot_name: item.slot_name,
+    date_in: formatDateTime(item.date_in),
+    date_out: formatDateTime(item.date_out),
+    checkin_at: formatDateTime(item.checkin_at),
+    checkout_at: formatDateTime(item.checkout_at),
+    // slot_number: item.slot_number,
+
+  }));
+
   return (
     <PageContainer
       title="Parking"
@@ -318,7 +340,7 @@ const Parking = () => {
             <TopCard items={cards} size={{ xs: 12, lg: 4 }} />
           </Grid>
           <Grid size={{ xs: 12, lg: 12 }}>
-            <DynamicTable loading={isLoading} data={vehicleOptions} isHaveChecked={true} isHaveActive={true} isDataVerified isHaveHeaderTitle titleHeader='Parking' overflowX='auto' isNoActionTableHead />
+            <DynamicTable loading={isLoading} data={parkingData} isHaveChecked={true} isHaveActive={true} isDataVerified isHaveHeaderTitle titleHeader='Parking' overflowX='auto' isNoActionTableHead isHaveMap />
           </Grid>
         </Grid>
         {/* HEADER */}

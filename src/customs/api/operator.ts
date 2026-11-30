@@ -614,7 +614,7 @@ export const getValidateVisitorIdAndRegisteredId = async (
 };
 
 // update-invitation
-export const updateInvitationVisitor = async (id: string, data: any): Promise<any> => {
+export const updateInvitationVisitorOperator = async (id: string, data: any): Promise<any> => {
   try {
     const response = await axiosInstance.put(
       `/operator-invitation/action/${id}/update-invitation`,

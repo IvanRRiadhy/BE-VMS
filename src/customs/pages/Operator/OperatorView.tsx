@@ -30,7 +30,7 @@ import {
   getInvitationCode,
   getInvitationOperatorRelated,
   getValidateVisitorId,
-  updateInvitationVisitor,
+  updateInvitationVisitorOperator,
   validateVisitor,
 } from 'src/customs/api/operator';
 import { axiosInstance2 } from 'src/customs/api/interceptor';
@@ -3317,7 +3317,9 @@ const OperatorView = () => {
 
       if (!visitorId) return;
 
-      await updateInvitationVisitor(visitorId, data);
+      await updateInvitationVisitorOperator(visitorId, data);
+
+      showSwal("success", "Successfully Edit Visitor");
 
       // Refresh data visitor
       await fetchRelatedVisitorsByInvitationId(invitationId as any);

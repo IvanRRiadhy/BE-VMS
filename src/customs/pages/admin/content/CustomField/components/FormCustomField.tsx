@@ -547,7 +547,10 @@ const FormCustomField = ({
                                                 <TableHead>
                                                     <TableRow>
                                                         <TableCell>Field Name</TableCell>
-                                                        <TableCell>Value</TableCell>
+                                                        {/* <TableCell>Value</TableCell> */}
+                                                        {!isVehicleField && (
+                                                            <TableCell>Value</TableCell>
+                                                        )}
                                                         <TableCell align="right" />
                                                     </TableRow>
                                                 </TableHead>
@@ -569,10 +572,14 @@ const FormCustomField = ({
                                                                 <TableCell>
                                                                     {mult.name}
                                                                 </TableCell>
-
+                                                                {/* 
                                                                 <TableCell>
                                                                     {isVehicleField ? mult.id : mult.value}
-                                                                </TableCell>
+                                                                </TableCell> */}
+
+                                                                {!isVehicleField && (
+                                                                    <TableCell>{mult.value}</TableCell>
+                                                                )}
 
                                                                 <TableCell align="right">
                                                                     <Button

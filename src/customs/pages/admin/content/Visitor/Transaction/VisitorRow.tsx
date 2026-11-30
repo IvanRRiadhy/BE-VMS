@@ -124,8 +124,6 @@ function VisitorRow({
   const [openQR, setOpenQR] = useState(false);
 
 
-
-
   return (
     <>
       <TableRow>
