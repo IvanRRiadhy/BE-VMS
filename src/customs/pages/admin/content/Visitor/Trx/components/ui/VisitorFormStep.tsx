@@ -23,7 +23,7 @@ import VisitorSelect from 'src/customs/components/select2/VisitorSelect';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ParkingAvailability from 'src/customs/pages/Guest/SelfPraregistration/components/ParkingAvailability';
 import { useEffect, useState } from 'react';
-import { getInvitationSiteParkingAvailable } from 'src/customs/api/Admin/InvitationData';
+// import { getInvitationSiteParkingAvailable } from 'src/customs/api/Admin/InvitationData';
 const VisitorFormStep = ({
   step,
   isAddTransaction,

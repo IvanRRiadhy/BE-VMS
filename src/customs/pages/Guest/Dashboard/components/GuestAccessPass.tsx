@@ -754,7 +754,8 @@ const GuestAccessPass = ({
               isParkingLoading ||
               !accessPass.can_parking ||
               !accessPass.vehicle_type ||
-              !accessPass.vehicle_plate_number
+              !accessPass.vehicle_plate_number ||
+              !accessPass.parking_area
             }
             onClick={(event) => {
               event.stopPropagation();

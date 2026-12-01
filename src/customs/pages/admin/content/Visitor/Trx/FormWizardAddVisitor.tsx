@@ -5161,7 +5161,7 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
         if (!isMounted) return;
 
         setAvailableVisitorSlot(
-          res.collection?.total_available_visitor_slot ?? 0,
+          res.collection?.total_available_slot ?? 0,
         );
       } catch (error) {
         if (!isMounted) return;

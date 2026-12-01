@@ -1902,8 +1902,8 @@ const FormSite = ({
                       </Table>
                     </TableContainer>
                   </DndContext>
-                  {(!localForm.tracking ||
-                    (localForm.tracking.length === 0 && localForm.can_visited)) && (
+                  {/* {(!localForm.tracking ||
+                    (localForm.tracking.length === 0 && localForm.can_visited)) && ( */}
                       <MuiButton
                         size="small"
                         onClick={() => handleAddDetail('tracking')}
@@ -1912,7 +1912,7 @@ const FormSite = ({
                       >
                         Add New
                       </MuiButton>
-                    )}
+                    {/* )} */}
                 </Box>
               </Paper>
             </Grid>

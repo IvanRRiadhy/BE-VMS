@@ -149,12 +149,12 @@ export default function InvitationShare() {
           start_date: startDate,
           end_date: endDate,
         });
-        console.log("res", res.collection);
+        // console.log("res", res.collection);
 
-        setAvailableVisitorSlot(res.collection?.total_available_visitor_slot ?? 0);
+        setAvailableVisitorSlot(res.collection?.total_available_slot ?? 0);
         // setAvailableVisitorSlot(0);
       } catch (error) {
-        console.error('Error fetching parking availability:', error);
+        // console.error('Error fetching parking availability:', error);
         setAvailableVisitorSlot(null);
       } finally {
         setLoadingParking(false);
