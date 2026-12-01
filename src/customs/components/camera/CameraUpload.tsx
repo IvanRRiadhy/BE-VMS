@@ -18,6 +18,8 @@ import { IconCamera, IconDeviceFloppy, IconRefresh, IconTrash, IconX } from '@ta
 import Dialog from '@mui/material/Dialog';
 import { axiosInstance2 } from 'src/customs/api/interceptor';
 import { useTranslation } from 'react-i18next';
+import { uploadFileToCDN } from 'src/customs/api/cdn';
+import { showSwal } from '../alerts/alerts';
 
 interface CameraUploadProps {
   value?: string;
@@ -51,24 +53,7 @@ const CameraUpload: React.FC<CameraUploadProps> = ({ value, onChange, containerR
     onChange('');
   };
 
-  const uploadFileToCDN = async (file: File | Blob): Promise<string | null> => {
-    const formData = new FormData();
-    const filename = file instanceof File && file.name ? file.name : 'selfie.png';
-    // formData.append('file_name', filename);
-    formData.append('file', file, filename);
-    formData.append('path', 'visitor');
-    formData.append('is_face', 'true');
 
-    try {
-      const { data } = await axiosInstance2.post('/cdn/upload', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-      const fileUrl = data?.collection?.file_url;
-      return fileUrl ? (fileUrl.startsWith('//') ? `http:${fileUrl}` : fileUrl) : null;
-    } catch (e) {
-      return null;
-    }
-  };
 
   const handleCapture = async () => {
     if (!webcamRef.current) return;
@@ -76,30 +61,48 @@ const CameraUpload: React.FC<CameraUploadProps> = ({ value, onChange, containerR
     const imageSrc = webcamRef.current.getScreenshot();
     if (!imageSrc) return;
 
-    try {
-      setIsUploading(true);
+    setIsUploading(true);
 
+    try {
       const blob = await fetch(imageSrc).then((r) => r.blob());
+
       const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
       if (blob.size > MAX_FILE_SIZE) {
         toast(t('maxFileSize'), 'info');
         return;
       }
+
+      // Upload sekaligus validasi wajah di CDN
       const cdnUrl = await uploadFileToCDN(blob);
 
-      if (!cdnUrl) return;
+      if (!cdnUrl) {
+        return;
+      }
 
+      // Hanya simpan jika upload berhasil
       setScreenshot(imageSrc);
       setPreviewUrl(imageSrc);
       onChange(cdnUrl);
     } catch (error: any) {
-      toast(error?.response?.data?.message || 'Failed to upload file', 'error');
+
+      // Bersihkan hasil capture jika gagal
+      setScreenshot(null);
+      setPreviewUrl(null);
+      onChange('');
+
+      const errorMessage =
+        error?.response?.data?.msg ||
+        error?.response?.data?.message ||
+        error?.message ||
+        'Failed to upload file';
+
+      // toast(errorMessage, 'error');
+      showSwal('error', errorMessage);
     } finally {
       setIsUploading(false);
     }
   };
-
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;

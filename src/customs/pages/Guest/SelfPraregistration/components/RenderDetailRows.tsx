@@ -49,6 +49,7 @@ import { useMediaQuery, useTheme } from '@mui/system';
 import { useTranslation } from 'react-i18next';
 import CameraDialog from 'src/customs/pages/admin/content/Visitor/Trx/components/Dialog/CameraDialog';
 import { InfoOutlined } from '@mui/icons-material';
+import { uploadFileToCDN } from 'src/customs/api/cdn';
 
 interface Props {
   details: any[];
@@ -185,33 +186,7 @@ const RenderDetailRows = ({
     });
   };
 
-  const uploadFileToCDN = async (file: File | Blob): Promise<string | null> => {
-    const formData = new FormData();
 
-    const filename = file instanceof File && file.name ? file.name : 'selfie.png';
-    formData.append('file_name', filename);
-    formData.append('file', file, filename);
-    formData.append('path', 'visitor');
-    formData.append('is_face', 'true');
-
-    try {
-      const response = await axiosInstance2.post('/cdn/upload', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
-
-      const fileUrl = response.data?.collection?.file_url;
-      // console.log('CDN Response File URL:', fileUrl);
-
-      if (!fileUrl) return null;
-
-      return fileUrl.startsWith('//') ? `http:${fileUrl}` : fileUrl;
-    } catch (error) {
-      console.error('Upload failed:', error);
-      return null;
-    }
-  };
 
   const buildSiteTree = (
     sites: any[],
@@ -435,12 +410,12 @@ const RenderDetailRows = ({
       !ALLOWED_EXTENSIONS.includes(extension) ||
       !ALLOWED_MIME_TYPES.includes(file.type)
     ) {
-      toast(t('invalidImageFormat'), 'error');
+      showSwal('error', t('invalidImageFormat'));
       return;
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      toast(t('maxFileSize'), 'info');
+      showSwal('error', t('maxFileSize'));
       return;
     }
 
@@ -450,26 +425,59 @@ const RenderDetailRows = ({
         [trackKey]: true,
       }));
 
-      setUploadNames((prev) => ({
-        ...prev,
-        [trackKey]: file.name,
-      }));
-
+      // Hilangkan preview lama selama proses upload
       setPreviews((prev) => ({
         ...prev,
-        [trackKey]: URL.createObjectURL(file),
+        [trackKey]: null,
+      }));
+
+      setUploadNames((prev) => ({
+        ...prev,
+        [trackKey]: '',
       }));
     }
 
     try {
-      // Compression sementara disabled
       const path = await uploadFileToCDN(file);
 
-      if (path) {
-        setAnswerFile(path);
+
+      if (!path) return;
+
+      // Preview hanya muncul setelah upload berhasil
+      if (trackKey) {
+        setPreviews((prev) => ({
+          ...prev,
+          [trackKey]: URL.createObjectURL(file),
+        }));
+
+        setUploadNames((prev) => ({
+          ...prev,
+          [trackKey]: file.name,
+        }));
       }
-    } catch (error) {
-      toast('Failed to upload file', 'error');
+
+      setAnswerFile(path);
+    } catch (err: any) {
+
+      const errorMessage =
+        err?.response?.data?.msg ||
+        err?.response?.data?.message ||
+        err?.msg ||
+        err?.message ||
+        'Failed to upload image';
+
+      showSwal('error', errorMessage);
+      if (trackKey) {
+        setPreviews((prev) => ({
+          ...prev,
+          [trackKey]: null,
+        }));
+
+        setUploadNames((prev) => ({
+          ...prev,
+          [trackKey]: '',
+        }));
+      }
     } finally {
       if (trackKey) {
         setUploadingFiles((prev) => ({
@@ -499,7 +507,11 @@ const RenderDetailRows = ({
   //   setAnswerFile(path);
   // };
 
-  const handleCaptureForField = async (setAnswerFile: (url: string) => void, trackKey?: string) => {
+
+  const handleCaptureForField = async (
+    setAnswerFile: (url: string) => void,
+    trackKey?: string,
+  ) => {
     if (!webcamRef.current) return;
 
     const imageSrc = webcamRef.current.getScreenshot();
@@ -513,27 +525,21 @@ const RenderDetailRows = ({
     }
 
     try {
-      const video = webcamRef.current.video;
-
       const blob = await fetch(imageSrc).then((res) => res.blob());
-      const MAX_FILE_SIZE = 5 * 1024 * 1024;
 
-      // const compressedBlob = await compressImage(
-      //   new File([blob], 'camera.jpg', {
-      //     type: 'image/jpeg',
-      //   }),
-      // );
-      if (blob.size > MAX_FILE_SIZE) {
-        toast(t('maxFileSize'), 'info');
+      if (blob.size > 5 * 1024 * 1024) {
+        showSwal('error', t('maxFileSize'));
         return;
       }
-      // const path = await uploadFileToCDN(compressedBlob);
+
       const path = await uploadFileToCDN(blob);
 
       if (!path) {
-        toast('Failed to upload file', 'error');
-        return;
+        throw new Error('Failed to upload photo');
       }
+
+      // Baru tampilkan setelah upload berhasil
+      setScreenshot(imageSrc);
 
       if (trackKey) {
         setPreviews((prev) => ({
@@ -548,8 +554,23 @@ const RenderDetailRows = ({
       }
 
       setAnswerFile(path);
-    } catch (error: any) {
-      toast(error?.response?.data?.message || 'Failed to upload file', 'error');
+    } catch (err: any) {
+      showSwal(
+        'error',
+        err?.response?.data?.msg ||
+        err?.response?.data?.message ||
+        err?.message ||
+        'Failed to upload photo',
+      );
+
+      if (trackKey) {
+        setPreviews((prev) => ({
+          ...prev,
+          [trackKey]: null,
+        }));
+      }
+
+      setScreenshot(null);
     } finally {
       if (trackKey) {
         setUploadingFiles((prev) => ({

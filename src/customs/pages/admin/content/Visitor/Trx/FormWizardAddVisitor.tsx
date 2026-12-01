@@ -2077,69 +2077,6 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
     }
   };
 
-  // const handleFileChangeForField = async (
-  //   file: File | undefined,
-  //   setAnswerFile: (url: string) => void,
-  //   trackKey?: string,
-  // ) => {
-  //   if (!file) return;
-
-  //   const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png'];
-  //   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/jpg'];
-  //   const MAX_FILE_SIZE = 5 * 1024 * 1024;
-
-  //   const extension = file.name.split('.').pop()?.toLowerCase();
-
-  //   if (
-  //     !extension ||
-  //     !ALLOWED_EXTENSIONS.includes(extension) ||
-  //     !ALLOWED_MIME_TYPES.includes(file.type)
-  //   ) {
-  //     toast(t('invalidImageFormat'), 'error');
-  //     return;
-  //   }
-
-  //   if (file.size > MAX_FILE_SIZE) {
-  //     toast(t('maxFileSize'), 'info');
-  //     return;
-  //   }
-
-  //   if (trackKey) {
-  //     setUploadingFiles((prev) => ({
-  //       ...prev,
-  //       [trackKey]: true,
-  //     }));
-
-  //     setUploadNames((prev) => ({
-  //       ...prev,
-  //       [trackKey]: file.name,
-  //     }));
-
-  //     setPreviews((prev) => ({
-  //       ...prev,
-  //       [trackKey]: URL.createObjectURL(file),
-  //     }));
-  //   }
-
-  //   try {
-  //     const path = await uploadFileToCDN(file);
-
-  //     if (path) {
-  //       setAnswerFile(path);
-  //     }
-  //   } catch (error: any) {
-  //     toast(error?.response?.data?.msg ?? 'Failed to upload file', 'error');
-  //   } finally {
-  //     if (trackKey) {
-  //       setUploadingFiles((prev) => ({
-  //         ...prev,
-  //         [trackKey]: false,
-  //       }));
-  //     }
-  //   }
-  // };
-
-
   const handleFileChangeForField = async (
     file: File | undefined,
     setAnswerFile: (url: string) => void,
@@ -2273,53 +2210,6 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
     return compressedFile;
   };
 
-  // const handleCaptureForField = async (setAnswerFile: (url: string) => void, trackKey?: string) => {
-  //   if (!webcamRef.current) return;
-
-  //   const imageSrc = webcamRef.current.getScreenshot();
-  //   if (!imageSrc) return;
-
-  //   if (trackKey) {
-  //     setUploadingFiles((prev) => ({
-  //       ...prev,
-  //       [trackKey]: true,
-  //     }));
-  //   }
-
-  //   try {
-  //     setScreenshot(imageSrc);
-  //     const blob = await fetch(imageSrc).then((res) => res.blob());
-  //     if (blob.size > 5 * 1024 * 1024) {
-  //       toast(t('maxFileSize'), 'info');
-  //       return;
-  //     }
-  //     const path = await uploadFileToCDN(blob);
-  //     if (!path) return;
-
-  //     if (trackKey) {
-  //       setPreviews((prev) => ({
-  //         ...prev,
-  //         [trackKey]: imageSrc,
-  //       }));
-
-  //       setUploadNames((prev) => ({
-  //         ...prev,
-  //         [trackKey]: 'camera.jpg',
-  //       }));
-  //     }
-
-  //     setAnswerFile(path);
-  //   } catch (error: any) {
-  //     toast(error?.response?.data?.msg ?? 'Failed to upload photo', 'error');
-  //   } finally {
-  //     if (trackKey) {
-  //       setUploadingFiles((prev) => ({
-  //         ...prev,
-  //         [trackKey]: false,
-  //       }));
-  //     }
-  //   }
-  // };
 
   const handleCaptureForField = async (
     setAnswerFile: (url: string) => void,

@@ -35,9 +35,6 @@ import {
   Tooltip,
   Typography,
   useTheme,
-  CardContent,
-  Stack,
-  Chip,
 } from '@mui/material';
 import type { AlertColor } from '@mui/material/Alert';
 import {
@@ -93,6 +90,7 @@ import { useTranslation } from 'react-i18next';
 import RequiredFieldNotice from '../../admin/content/Visitor/Trx/components/ui/RequiredFieldNotice';
 import VisitorTypeList from './VisitorTypeList';
 import ParkingAvailability from './components/ParkingAvailability';
+import { uploadFileToCDN } from 'src/customs/api/cdn';
 type VisitorItem = {
   question_page: SectionPageVisitor[];
   single_page: FormField[];
@@ -1159,31 +1157,9 @@ const FormSelfPraregistration = ({
     return isImg ? makeCdnUrl(answerFile) : null;
   };
 
-  const uploadFileToCDN = async (file: File | Blob): Promise<string | null> => {
-    const formData = new FormData();
 
-    const filename = file instanceof File && file.name ? file.name : 'selfie.png';
-    formData.append('file_name', filename);
-    formData.append('file', file, filename);
-    formData.append('path', 'visitor');
-    formData.append('is_face', 'true');
 
-    try {
-      const response = await axiosInstance2.post('/cdn/upload', formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
 
-      const fileUrl = response.data?.collection?.file_url;
-
-      if (!fileUrl) return null;
-
-      return fileUrl.startsWith('//') ? `http:${fileUrl}` : fileUrl;
-    } catch (error) {
-      return null;
-    }
-  };
 
   const compressImage = async (file: File | Blob) => {
     const compressedFile = await imageCompression(file as File, {
@@ -1194,6 +1170,9 @@ const FormSelfPraregistration = ({
 
     return compressedFile;
   };
+
+
+
 
   const handleFileChangeForField = async (
     file: File | undefined,
@@ -1213,12 +1192,12 @@ const FormSelfPraregistration = ({
       !ALLOWED_EXTENSIONS.includes(extension) ||
       !ALLOWED_MIME_TYPES.includes(file.type)
     ) {
-      toast(t('invalidImageFormat'), 'error');
+      showSwal('error', t('invalidImageFormat'));
       return;
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      toast(t('maxFileSize'), 'info');
+      showSwal('error', t('maxFileSize'));
       return;
     }
 
@@ -1228,25 +1207,59 @@ const FormSelfPraregistration = ({
         [trackKey]: true,
       }));
 
-      setUploadNames((prev) => ({
-        ...prev,
-        [trackKey]: file.name,
-      }));
-
+      // Hilangkan preview lama selama proses upload
       setPreviews((prev) => ({
         ...prev,
-        [trackKey]: URL.createObjectURL(file),
+        [trackKey]: null,
+      }));
+
+      setUploadNames((prev) => ({
+        ...prev,
+        [trackKey]: '',
       }));
     }
 
     try {
       const path = await uploadFileToCDN(file);
 
-      if (path) {
-        setAnswerFile(path);
+
+      if (!path) return;
+
+      // Preview hanya muncul setelah upload berhasil
+      if (trackKey) {
+        setPreviews((prev) => ({
+          ...prev,
+          [trackKey]: URL.createObjectURL(file),
+        }));
+
+        setUploadNames((prev) => ({
+          ...prev,
+          [trackKey]: file.name,
+        }));
       }
-    } catch (error) {
-      toast('Failed to upload file', 'error');
+
+      setAnswerFile(path);
+    } catch (err: any) {
+
+      const errorMessage =
+        err?.response?.data?.msg ||
+        err?.response?.data?.message ||
+        err?.msg ||
+        err?.message ||
+        'Failed to upload image';
+
+      showSwal('error', errorMessage);
+      if (trackKey) {
+        setPreviews((prev) => ({
+          ...prev,
+          [trackKey]: null,
+        }));
+
+        setUploadNames((prev) => ({
+          ...prev,
+          [trackKey]: '',
+        }));
+      }
     } finally {
       if (trackKey) {
         setUploadingFiles((prev) => ({

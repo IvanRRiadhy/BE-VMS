@@ -232,16 +232,7 @@ const PreviewDialog = ({
 
                     <Grid container spacing={2}>
                       {section.form.map((f: any, idx: number) => {
-                        if (f.remarks === 'identity_type') {
-                          console.log('IDENTITY TYPE PREVIEW:', {
-                            isGroup,
-                            visitor,
-                            field: f,
-                            answer: f.answer_text,
-                            options: f.multiple_option_fields,
-                            invitationQuestionPage: invitationData?.question_page,
-                          });
-                        }
+                     
                         let value = resolveValue(f, visitor);
 
                         if (f.remarks === 'host') {
