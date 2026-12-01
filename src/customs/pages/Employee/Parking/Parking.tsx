@@ -1,57 +1,5 @@
 
-
-
-
-
 import TopCard from 'src/customs/components/cards/TopCard';
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 import React, { useMemo, useState } from 'react';
 import {
   Box,
@@ -103,6 +51,7 @@ import PageContainer from 'src/components/container/PageContainer';
 import { DynamicTable } from 'src/customs/components/table/DynamicTable';
 import { useInvitationVisitorTypeVehicles } from 'src/hooks/Invitation/useInvitationVisitorTypeVehicles';
 import { formatDateTime } from 'src/utils/formatDatePeriodEnd';
+import ParkingDetailCard from './components/ParkingDetailCard';
 
 interface ParkingActivity {
   id: number;
@@ -309,610 +258,93 @@ const Parking = () => {
   };
 
   const parkingData = vehicleOptions.map((item: any) => ({
+    id: item.uid,
+    maps_url: item.maps_url,
     vehicle_type: item.vehicle_type,
     visitor_plate: item.visitor_plate,
-    maps_url: item.maps_url,
 
     visitor_status: item.status
       ? item.status.charAt(0).toUpperCase() + item.status.slice(1)
       : '-',
     area_name: item.area_name,
     area_code: item.area_code,
-    area_block_name: item.area_block_name,
-    area_block_code: item.area_block_code,
+    // area_block_name: item.area_block_name,
+    // area_block_code: item.area_block_code,
     slot_name: item.slot_name,
     date_in: formatDateTime(item.date_in),
     date_out: formatDateTime(item.date_out),
-    checkin_at: formatDateTime(item.checkin_at),
-    checkout_at: formatDateTime(item.checkout_at),
+    // checkin_at: formatDateTime(item.checkin_at),
+    // checkout_at: formatDateTime(item.checkout_at),
     // slot_number: item.slot_number,
-
   }));
+
+  // Data untuk DynamicTable
+  const [selectedParking, setSelectedParking] = useState<any>(null);
+
+  // Data untuk ParkingDetailCard
+  const getParkingCardData = () => {
+    return vehicleOptions.map((item: any) => ({
+      id: item.uid,
+      visitor_name: item.visitor_name,
+      visitor_identity: item.visitor_identity,
+      area_name: item.area_name,
+      area_code: item.area_code,
+      area_block_name: item.area_block_name,
+      area_block_code: item.area_block_code,
+      slot_name: item.slot_name,
+      slot_number: item.slot_number,
+      date_in: formatDateTime(item.date_in),
+      date_out: formatDateTime(item.date_out),
+      maps_url: item.maps_url,
+    }));
+  };
+  const parkingCardData = getParkingCardData();
+
+  const selectedParkingDetail = parkingCardData.find(
+    (item: any) => item.id === selectedParking?.id
+  );
 
   return (
     <PageContainer
       title="Parking"
       description="Parking activity history"
     >
-      <Box>
+      <Box sx={{ width: '100%' }}>
         <Grid container spacing={2.5} alignItems="flex-start">
-          <Grid size={{ xs: 12, lg: 12 }}>
+          <Grid size={{ xs: 12 }}>
             <TopCard items={cards} size={{ xs: 12, lg: 4 }} />
           </Grid>
-          <Grid size={{ xs: 12, lg: 12 }}>
-            <DynamicTable loading={isLoading} data={parkingData} isHaveChecked={true} isHaveActive={true} isDataVerified isHaveHeaderTitle titleHeader='Parking' overflowX='auto' isNoActionTableHead isHaveMap />
+
+          {/* Parent Grid harus full width */}
+          <Grid container size={{ xs: 12 }} spacing={2} alignItems="flex-start">
+            <Grid size={{ xs: 12, xl: selectedParking ? 9 : 12 }}>
+              <DynamicTable
+                onRowClick={setSelectedParking}
+                minWidth={2400}
+                selectedRowId={selectedParking?.id}
+                loading={isLoading}
+                data={parkingData}
+                isHaveChecked
+                isHaveActive
+                isDataVerified
+                isHaveHeaderTitle
+                titleHeader="Parking"
+                overflowX="auto"
+                isNoActionTableHead
+                isHaveMap
+              />
+            </Grid>
+
+            {selectedParking && selectedParkingDetail && (
+              <Grid size={{ xs: 12, xl: 3 }}>
+                <ParkingDetailCard
+                  data={selectedParkingDetail}
+                  onClose={() => setSelectedParking(null)}
+                />
+              </Grid>
+            )}
           </Grid>
         </Grid>
-        {/* HEADER */}
-        {/* <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent="space-between"
-          mb={3}
-        >
-          <Stack direction="row" spacing={1.5} alignItems="center">
-            <Box
-              sx={{
-                width: 46,
-                height: 46,
-                borderRadius: 2,
-                bgcolor: 'primary.light',
-                color: 'primary.main',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <IconHistory size={27} />
-            </Box>
-
-            <Box>
-              <Typography variant="h5" fontWeight={700}>
-                Riwayat Parkir
-              </Typography>
-              <Typography variant="body2" color="text.secondary">
-                Data aktivitas parkir berdasarkan tap gate.
-              </Typography>
-            </Box>
-          </Stack>
-        </Stack> */}
-
-        {/* 
-        <Grid container spacing={2.5} alignItems="flex-start">
-          <Grid size={{ xs: 12, lg: 12 }}>
-            <TopCard items={cards} size={{ xs: 12, lg: 4 }} />
-          </Grid>
-
-       
-          <Grid size={{ xs: 12, md: selectedActivity ? 8 : 12 }}>
-            <Card
-              variant="outlined"
-              sx={{ borderRadius: 1 }}
-            >
-              <CardContent sx={{ p: { xs: 1.5, sm: 2.5 } }}>
-
-       
-                <Grid container spacing={1.5} mb={2.5}>
-                  <Grid size={{ xs: 12, sm: 12, md: 5 }}>
-                    <TextField
-                      fullWidth
-                      size="small"
-                      placeholder="Cari nama, NIP, atau plat nomor..."
-                      value={search}
-                      onChange={(e) => {
-                        setSearch(e.target.value);
-                        setPage(1);
-                      }}
-                      InputProps={{
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <IconSearch size={19} />
-                          </InputAdornment>
-                        ),
-                      }}
-                    />
-                  </Grid>
-
-                  <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-                    <TextField
-                      fullWidth
-                      size="small"
-                      type="date"
-                      InputProps={{
-                        startAdornment: (
-                          <InputAdornment position="start">
-                            <IconCalendar size={18} />
-                          </InputAdornment>
-                        ),
-                      }}
-                    />
-                  </Grid>
-
-                  <Grid size={{ xs: 12, sm: 5, md: 3 }}>
-                    <FormControl fullWidth size="small">
-                      <Select
-                        value={location}
-                        onChange={(e) => {
-                          setLocation(e.target.value);
-                          setPage(1);
-                        }}
-                      >
-                        <MenuItem value="all">Semua Lokasi</MenuItem>
-                        <MenuItem value="Gate P1">Gate P1</MenuItem>
-                        <MenuItem value="Gate P2">Gate P2</MenuItem>
-                      </Select>
-                    </FormControl>
-                  </Grid>
-
-                  <Grid size={{ xs: 12, sm: 1, md: 1 }}>
-                    <Button
-                      fullWidth
-                      variant="outlined"
-                      color="inherit"
-                      sx={{ height: 40, minWidth: 0 }}
-                      onClick={() => {
-                        setSearch('');
-                        setLocation('all');
-                        setPage(1);
-                      }}
-                    >
-                      <IconRefresh size={20} />
-                    </Button>
-                  </Grid>
-                </Grid>
-
-          
-                <TableContainer sx={{ overflowX: 'auto' }}>
-                  <Table sx={{ minWidth: 850 }}>
-                    <TableHead>
-                      <TableRow
-                        sx={{
-
-                          '& th': {
-                            fontWeight: 700,
-                            whiteSpace: 'nowrap',
-                          },
-                        }}
-                      >
-                        <TableCell padding="checkbox">
-                          <Checkbox
-                            size="small"
-                            checked={
-                              paginatedData.length > 0 &&
-                              paginatedData.every((item) =>
-                                selectedRows.includes(item.id),
-                              )
-                            }
-                            onChange={(e) => {
-                              if (e.target.checked) {
-                                setSelectedRows((prev) => [
-                                  ...new Set([
-                                    ...prev,
-                                    ...paginatedData.map((item) => item.id),
-                                  ]),
-                                ]);
-                              } else {
-                                setSelectedRows((prev) =>
-                                  prev.filter(
-                                    (id) =>
-                                      !paginatedData.some(
-                                        (item) => item.id === id,
-                                      ),
-                                  ),
-                                );
-                              }
-                            }}
-                          />
-                        </TableCell>
-                        <TableCell>Waktu Tap</TableCell>
-                        <TableCell>Pegawai</TableCell>
-                        <TableCell>Plat Nomor</TableCell>
-                        <TableCell>Lokasi Gate</TableCell>
-                        <TableCell>Status</TableCell>
-                        <TableCell>Durasi</TableCell>
-                        <TableCell align="center">Action</TableCell>
-                      </TableRow>
-                    </TableHead>
-
-                    <TableBody>
-                      {paginatedData.map((item) => (
-                        <TableRow
-                          key={item.id}
-
-                          selected={selectedActivity?.id === item.id}
-                          sx={{
-                            '& td': { whiteSpace: 'nowrap' },
-                            cursor: 'pointer',
-                          }}
-                        >
-                          <TableCell padding="checkbox">
-                            <Checkbox
-                              size="small"
-                              checked={selectedRows.includes(item.id)}
-                              onChange={(e) => {
-                                setSelectedRows((prev) =>
-                                  e.target.checked
-                                    ? [...prev, item.id]
-                                    : prev.filter((id) => id !== item.id),
-                                );
-                              }}
-                            />
-                          </TableCell>
-
-                          <TableCell>
-                            <Typography fontWeight={700} variant="body2">
-                              {item.time}
-                            </Typography>
-                            <Typography
-                              variant="caption"
-                              color="text.secondary"
-                            >
-                              {item.date}
-                            </Typography>
-                          </TableCell>
-
-                          <TableCell>
-                            <Stack
-                              direction="row"
-                              alignItems="center"
-                              spacing={1}
-                            >
-                              <Avatar
-                                sx={{
-                                  width: 36,
-                                  height: 36,
-                                  bgcolor: 'primary.light',
-                                  color: 'primary.main',
-                                  fontSize: 13,
-                                  fontWeight: 700,
-                                }}
-                              >
-                                {item.name
-                                  .split(' ')
-                                  .map((n) => n[0])
-                                  .slice(0, 2)
-                                  .join('')}
-                              </Avatar>
-                              <Box>
-                                <Typography
-                                  fontWeight={600}
-                                  variant="body2"
-                                >
-                                  {item.name}
-                                </Typography>
-                                <Typography
-                                  variant="caption"
-                                  color="text.secondary"
-                                >
-                                  NIP {item.nip}
-                                </Typography>
-                              </Box>
-                            </Stack>
-                          </TableCell>
-
-                          <TableCell>
-                            <Chip
-                              label={item.plate}
-                              variant="outlined"
-                              sx={{ fontWeight: 600, borderRadius: 1.5 }}
-                            />
-                          </TableCell>
-
-                          <TableCell>
-                            <Typography variant="body2" fontWeight={600}>
-                              {item.gate}
-                            </Typography>
-                          </TableCell>
-
-                          <TableCell>
-                            {getStatus(item.status)}
-                          </TableCell>
-
-                          <TableCell>
-                            <Typography
-                              variant="body2"
-                              fontWeight={600}
-                            >
-                              {item.duration}
-                            </Typography>
-                          </TableCell>
-
-                          <TableCell align="center">
-                            <IconButton
-                              size="small"
-                              onClick={(e) => handleOpenMenu(e, item)}
-                            >
-                              <IconDotsVertical size={19} />
-                            </IconButton>
-                          </TableCell>
-                        </TableRow>
-                      ))}
-
-                      {paginatedData.length === 0 && (
-                        <TableRow>
-                          <TableCell colSpan={8} align="center">
-                            <Box py={5}>
-                              <IconCar
-                                size={40}
-                                color={theme.palette.text.disabled}
-                              />
-                              <Typography color="text.secondary" mt={1}>
-                                Tidak ada data parkir.
-                              </Typography>
-                            </Box>
-                          </TableCell>
-                        </TableRow>
-                      )}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
-
-                <Stack
-                  direction="row"
-                  justifyContent="flex-end"
-                  alignItems="center"
-                  mt={1}
-                >
-                  <TablePagination
-                    component="div"
-                    count={filteredData.length}
-                    page={page - 1}
-                    onPageChange={(_, newPage) => setPage(newPage + 1)}
-                    rowsPerPage={rowsPerPage}
-                    onRowsPerPageChange={(event) => {
-                      setRowsPerPage(Number(event.target.value));
-                      setPage(1);
-                    }}
-                    rowsPerPageOptions={[10, 20, 50, 100]}
-                    labelRowsPerPage="Rows per page:"
-                    labelDisplayedRows={({ from, to, count }) =>
-                      `${from}–${to} of ${count}`
-                    }
-                    sx={{
-                      border: 'none',
-                      '& .MuiTablePagination-toolbar': {
-                        minHeight: 40,
-                        padding: 0,
-                      },
-                      '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
-                        fontSize: 13,
-                        color: 'text.secondary',
-                        margin: 0,
-                      },
-                      '& .MuiTablePagination-select': {
-                        fontSize: 13,
-                      },
-                      '& .MuiTablePagination-actions': {
-                        marginLeft: 2,
-                      },
-                    }}
-                  />
-                </Stack>
-              </CardContent>
-            </Card>
-          </Grid>
-
-    
-          {selectedActivity && (
-            <Grid size={{ xs: 12, md: 4 }}>
-              <Card
-                variant="outlined"
-                sx={{
-                  borderRadius: 3,
-                  position: { md: 'sticky' },
-                  top: 20,
-                }}
-              >
-                <CardContent sx={{ p: 2.5 }}>
-              
-                  <Stack
-                    direction="row"
-                    alignItems="center"
-                    justifyContent="space-between"
-                    mb={2.5}
-                  >
-                    <Typography variant="h6" fontWeight={700}>
-                      Activity Parking
-                    </Typography>
-
-                    <IconButton
-                      size="small"
-                      onClick={handleCloseActivity}
-                    >
-                      <IconX size={21} />
-                    </IconButton>
-                  </Stack>
-
-                  <Divider sx={{ mb: 2.5 }} />
-
-           
-                  <Stack
-                    direction="row"
-                    alignItems="center"
-                    spacing={1.5}
-                    mb={3}
-                  >
-                    <Avatar
-                      sx={{
-                        width: 54,
-                        height: 54,
-                        bgcolor: 'primary.light',
-                        color: 'primary.main',
-                        fontSize: 18,
-                        fontWeight: 700,
-                      }}
-                    >
-                      {selectedActivity.name
-                        .split(' ')
-                        .map((n) => n[0])
-                        .slice(0, 2)
-                        .join('')}
-                    </Avatar>
-
-                    <Box flex={1} minWidth={0}>
-                      <Typography fontWeight={700}>
-                        {selectedActivity.name}
-                      </Typography>
-                      <Typography variant="body2" color="text.secondary">
-                        NIP {selectedActivity.nip}
-                      </Typography>
-                    </Box>
-
-                    {getStatus(selectedActivity.status)}
-                  </Stack>
-
-                  <Stack spacing={2.5}>
-                    <Stack direction="row" spacing={1.5}>
-                      <IconCar size={24} color={theme.palette.text.secondary} />
-                      <Box>
-                        <Typography variant="caption" color="text.secondary">
-                          Plat Nomor
-                        </Typography>
-                        <Typography fontWeight={700}>
-                          {selectedActivity.plate}
-                        </Typography>
-                      </Box>
-                    </Stack>
-
-                    <Stack direction="row" spacing={1.5}>
-                      <IconDoorEnter
-                        size={24}
-                        color={theme.palette.text.secondary}
-                      />
-                      <Box>
-                        <Typography variant="caption" color="text.secondary">
-                          Lokasi Gate
-                        </Typography>
-                        <Typography fontWeight={700}>
-                          {selectedActivity.gate}
-                        </Typography>
-                      </Box>
-                    </Stack>
-
-                    <Stack direction="row" spacing={1.5}>
-                      <IconClock
-                        size={24}
-                        color={theme.palette.text.secondary}
-                      />
-                      <Box>
-                        <Typography variant="caption" color="text.secondary">
-                          Waktu Tap
-                        </Typography>
-                        <Typography fontWeight={700}>
-                          {selectedActivity.date} {selectedActivity.time}
-                        </Typography>
-                      </Box>
-                    </Stack>
-
-                    <Stack direction="row" spacing={1.5}>
-                      <IconId
-                        size={24}
-                        color={theme.palette.text.secondary}
-                      />
-                      <Box>
-                        <Typography variant="caption" color="text.secondary">
-                          Tipe Akses
-                        </Typography>
-                        <Typography fontWeight={700}>
-                          {selectedActivity.accessType}
-                        </Typography>
-                      </Box>
-                    </Stack>
-
-                    <Box
-                      sx={{
-                        bgcolor: 'success.light',
-                        borderRadius: 2,
-                        p: 1.5,
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 1.5,
-                      }}
-                    >
-                      <IconMapPin
-                        size={24}
-                        color={theme.palette.success.dark}
-                      />
-                      <Box flex={1}>
-                        <Typography
-                          variant="caption"
-                          color="text.secondary"
-                        >
-                          Slot Parkir (Jika Tersedia)
-                        </Typography>
-                        <Typography fontWeight={700}>
-                          {selectedActivity.slot || 'Belum ditentukan'}
-                        </Typography>
-                      </Box>
-                      <IconCheck
-                        size={22}
-                        color={theme.palette.success.dark}
-                      />
-                    </Box>
-                  </Stack>
-
-                  {selectedActivity.status === 'Waiting' && (
-                    <>
-                      <Divider sx={{ my: 2.5 }} />
-
-                      <Stack spacing={1.5}>
-                        <Button
-                          fullWidth
-                          variant="contained"
-                          size="large"
-                          startIcon={<IconDoorEnter size={19} />}
-                          onClick={() => handleParkingAction('Completed')}
-                          sx={{
-                            py: 1.5,
-                            borderRadius: 2,
-                            fontWeight: 700,
-                          }}
-                        >
-                          Buka Palang Parkir
-                        </Button>
-
-                        <Button
-                          fullWidth
-                          variant="outlined"
-                          color="error"
-                          size="large"
-                          startIcon={<IconX size={19} />}
-                          onClick={() => handleParkingAction('Rejected')}
-                          sx={{
-                            py: 1.3,
-                            borderRadius: 2,
-                            fontWeight: 700,
-                          }}
-                        >
-                          Tolak Akses
-                        </Button>
-                      </Stack>
-                    </>
-                  )}
-                </CardContent>
-              </Card>
-            </Grid>
-          )}
-        </Grid> */}
-
-        {/*    
-        <Menu
-          anchorEl={menuAnchor}
-          open={Boolean(menuAnchor)}
-          onClose={handleCloseMenu}
-          anchorOrigin={{
-            vertical: 'bottom',
-            horizontal: 'right',
-          }}
-          transformOrigin={{
-            vertical: 'top',
-            horizontal: 'right',
-          }}
-        >
-          <MenuItem onClick={handleViewActivity}>
-            Lihat Activity Parking
-          </MenuItem>
-        </Menu> */}
       </Box>
     </PageContainer>
   );

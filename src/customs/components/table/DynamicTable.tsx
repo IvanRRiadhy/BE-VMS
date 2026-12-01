@@ -201,6 +201,8 @@ type DynamicTableProps<
   isActionEmployee?: boolean;
   totalCount?: number;
   isHaveFilterMore?: boolean;
+  onRowClick?: (row: any) => void;
+  selectedRowId?: string | number | null;
   isCurrentUsed?: boolean;
   filterMoreContent?: React.ReactNode;
   sortColumns?: string[];
@@ -306,6 +308,8 @@ function DynamicTableBase<
     isHaveAddEmpty,
     isButtonRegisteredSite = false,
     isButtonGiveAccess = false,
+    onRowClick,
+    selectedRowId,
     isCopy = false,
     isAccessControlType,
     isHaveVip = false,
@@ -1971,6 +1975,8 @@ function DynamicTableBase<
                   isHaveVip={isHaveVip}
                   htmlFields={htmlFields}
                   htmlClampLines={htmlClampLines}
+                  onRowClick={onRowClick}
+                  selectedRowId={selectedRowId}
                   htmlMaxWidth={htmlMaxWidth}
                   isAccessControlType={isAccessControlType}
                   isHavePeriod={isHavePeriod}
@@ -1997,7 +2003,7 @@ function DynamicTableBase<
                   isHavePassword={isHavePassword}
                   isOnlyBlacklist={isOnlyBlacklist}
                   isHaveAssign={isHaveAssign}
-                    isHaveMap={isHaveMap}
+                  isHaveMap={isHaveMap}
                   isHaveUnAssign={isHaveUnAssign}
                   onAssign={onAssign}
                   onUnAssign={onUnAssign}

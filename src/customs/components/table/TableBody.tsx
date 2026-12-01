@@ -140,6 +140,8 @@ export const TableBodyContent = ({
   isButtonRegisteredSite,
   isButtonSiteAccess,
   onGiveAccess,
+  onRowClick,
+  selectedRowId,
   onRegisteredSite,
   onEmployeeClick,
   onSiteAccess,
@@ -394,6 +396,8 @@ export const TableBodyContent = ({
                 isHaveDuplicate,
                 onDuplicate,
                 isHaveImage,
+                onRowClick,
+                selectedRowId,
                 imageFields,
                 isDataVerified,
                 tooltipLabels,
@@ -513,7 +517,8 @@ const TableRowItem = React.memo(
       tooltipLabels,
       isHaveBlacklist,
       isHavePdf,
-
+      onRowClick,
+      selectedRowId,
       onFileClick,
       isHaveVerified,
       isHaveDuplicate,
@@ -712,17 +717,32 @@ const TableRowItem = React.memo(
     const BASE_URL = axiosInstance2.defaults.baseURL + '/cdn';
 
     return (
-      <TableRow key={row.id}>
+      <TableRow key={row.id} >
         {isHaveChecked && (
           <TableCell
             padding="checkbox"
             sx={{ position: 'sticky', left: 0, zIndex: 3, bgcolor: 'background.paper' }}
           >
-            <Checkbox
+            {/* <Checkbox
               checked={checkedIds.includes(row.id)}
               onChange={(e) => {
                 handleCheckRow(row.id as string, e.target.checked);
               }}
+            /> */}
+            <Checkbox
+              checked={checkedIds.includes(row.id)}
+              onChange={(e) => {
+                const checked = e.target.checked;
+
+                handleCheckRow(row.id as string, checked);
+
+                if (checked) {
+                  onRowClick?.(row);
+                } else if (selectedRowId === row.id) {
+                  onRowClick?.(null);
+                }
+              }}
+              onClick={(e) => e.stopPropagation()}
             />
           </TableCell>
         )}
@@ -864,24 +884,6 @@ const TableRowItem = React.memo(
           return (
             <TableCell
               key={col}
-              // sx={{
-              //   ...(makeSticky && {
-              //     position: { xs: 'static', lg: 'sticky' },
-              //     left: getStickyLeft(idx),
-              //     zIndex: 3,
-              //     // background: 'white',
-              //     bgcolor: 'background.paper',
-              //     minWidth: DATA_COL_WIDTH,
-              //     maxWidth: DATA_COL_WIDTH,
-              //     // minWidth: columnWidth,
-              //     // maxWidth: columnWidth,
-              //     // width: columnWidth,
-              //   }),
-              //   // minWidth: columnWidth,
-              //   // maxWidth: columnWidth,
-              //   // width: columnWidth,
-              //   fontSize: '0.85rem !important',
-              // }}
               sx={{
                 ...(columnWidth && {
                   width: `${columnWidth}px`,
