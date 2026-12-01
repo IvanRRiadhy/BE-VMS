@@ -2810,7 +2810,6 @@ const OperatorView = () => {
   // Card Purpose
   const upcomingPurpose = upcomingPurposeQuery.data ?? [];
   // const upcomingPurpose = upcomingPurposeQuery.data ?? [];
-
   const visitorsSource = typeVisitor === 'related' ? relatedVisitors : upcomingVisitors;
 
   const filteredVisitors = useMemo(() => {

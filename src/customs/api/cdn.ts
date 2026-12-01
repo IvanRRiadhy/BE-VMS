@@ -30,13 +30,12 @@ export const uploadFileToCDN = async (
 
     const fileUrl = response.data?.collection?.file_url;
 
-    if (!fileUrl) {
-      return null;
-    }
+   if (!fileUrl) {
+     throw new Error(response.data?.msg || 'Failed to upload file');
+   }
 
     return fileUrl.startsWith('//') ? `http:${fileUrl}` : fileUrl;
   } catch (error) {
-    console.error('Upload CDN failed:', error);
-    return null;
+   throw error;
   }
 };

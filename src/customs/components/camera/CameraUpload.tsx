@@ -66,7 +66,6 @@ const CameraUpload: React.FC<CameraUploadProps> = ({ value, onChange, containerR
       const fileUrl = data?.collection?.file_url;
       return fileUrl ? (fileUrl.startsWith('//') ? `http:${fileUrl}` : fileUrl) : null;
     } catch (e) {
-      console.error('Upload failed:', e);
       return null;
     }
   };

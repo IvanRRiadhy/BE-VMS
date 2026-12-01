@@ -2077,6 +2077,69 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
     }
   };
 
+  // const handleFileChangeForField = async (
+  //   file: File | undefined,
+  //   setAnswerFile: (url: string) => void,
+  //   trackKey?: string,
+  // ) => {
+  //   if (!file) return;
+
+  //   const ALLOWED_EXTENSIONS = ['jpg', 'jpeg', 'png'];
+  //   const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/jpg'];
+  //   const MAX_FILE_SIZE = 5 * 1024 * 1024;
+
+  //   const extension = file.name.split('.').pop()?.toLowerCase();
+
+  //   if (
+  //     !extension ||
+  //     !ALLOWED_EXTENSIONS.includes(extension) ||
+  //     !ALLOWED_MIME_TYPES.includes(file.type)
+  //   ) {
+  //     toast(t('invalidImageFormat'), 'error');
+  //     return;
+  //   }
+
+  //   if (file.size > MAX_FILE_SIZE) {
+  //     toast(t('maxFileSize'), 'info');
+  //     return;
+  //   }
+
+  //   if (trackKey) {
+  //     setUploadingFiles((prev) => ({
+  //       ...prev,
+  //       [trackKey]: true,
+  //     }));
+
+  //     setUploadNames((prev) => ({
+  //       ...prev,
+  //       [trackKey]: file.name,
+  //     }));
+
+  //     setPreviews((prev) => ({
+  //       ...prev,
+  //       [trackKey]: URL.createObjectURL(file),
+  //     }));
+  //   }
+
+  //   try {
+  //     const path = await uploadFileToCDN(file);
+
+  //     if (path) {
+  //       setAnswerFile(path);
+  //     }
+  //   } catch (error: any) {
+  //     toast(error?.response?.data?.msg ?? 'Failed to upload file', 'error');
+  //   } finally {
+  //     if (trackKey) {
+  //       setUploadingFiles((prev) => ({
+  //         ...prev,
+  //         [trackKey]: false,
+  //       }));
+  //     }
+  //   }
+  // };
+
+
   const handleFileChangeForField = async (
     file: File | undefined,
     setAnswerFile: (url: string) => void,
@@ -2095,12 +2158,12 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
       !ALLOWED_EXTENSIONS.includes(extension) ||
       !ALLOWED_MIME_TYPES.includes(file.type)
     ) {
-      toast(t('invalidImageFormat'), 'error');
+      showSwal('error', t('invalidImageFormat'));
       return;
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      toast(t('maxFileSize'), 'info');
+      showSwal('error', t('maxFileSize'));
       return;
     }
 
@@ -2110,25 +2173,59 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
         [trackKey]: true,
       }));
 
-      setUploadNames((prev) => ({
-        ...prev,
-        [trackKey]: file.name,
-      }));
-
+      // Hilangkan preview lama selama proses upload
       setPreviews((prev) => ({
         ...prev,
-        [trackKey]: URL.createObjectURL(file),
+        [trackKey]: null,
+      }));
+
+      setUploadNames((prev) => ({
+        ...prev,
+        [trackKey]: '',
       }));
     }
 
     try {
       const path = await uploadFileToCDN(file);
 
-      if (path) {
-        setAnswerFile(path);
+
+      if (!path) return;
+
+      // Preview hanya muncul setelah upload berhasil
+      if (trackKey) {
+        setPreviews((prev) => ({
+          ...prev,
+          [trackKey]: URL.createObjectURL(file),
+        }));
+
+        setUploadNames((prev) => ({
+          ...prev,
+          [trackKey]: file.name,
+        }));
       }
-    } catch (error: any) {
-      toast(error?.response?.data?.msg ?? 'Failed to upload file', 'error');
+
+      setAnswerFile(path);
+    } catch (err: any) {
+
+      const errorMessage =
+        err?.response?.data?.msg ||
+        err?.response?.data?.message ||
+        err?.msg ||
+        err?.message ||
+        'Failed to upload image';
+
+      showSwal('error', errorMessage);
+      if (trackKey) {
+        setPreviews((prev) => ({
+          ...prev,
+          [trackKey]: null,
+        }));
+
+        setUploadNames((prev) => ({
+          ...prev,
+          [trackKey]: '',
+        }));
+      }
     } finally {
       if (trackKey) {
         setUploadingFiles((prev) => ({
@@ -2138,7 +2235,6 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
       }
     }
   };
-
   const handleRemoveFileForField = async (
     currentUrl: string,
     setAnswerFile: (url: string) => void,
@@ -2177,7 +2273,58 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
     return compressedFile;
   };
 
-  const handleCaptureForField = async (setAnswerFile: (url: string) => void, trackKey?: string) => {
+  // const handleCaptureForField = async (setAnswerFile: (url: string) => void, trackKey?: string) => {
+  //   if (!webcamRef.current) return;
+
+  //   const imageSrc = webcamRef.current.getScreenshot();
+  //   if (!imageSrc) return;
+
+  //   if (trackKey) {
+  //     setUploadingFiles((prev) => ({
+  //       ...prev,
+  //       [trackKey]: true,
+  //     }));
+  //   }
+
+  //   try {
+  //     setScreenshot(imageSrc);
+  //     const blob = await fetch(imageSrc).then((res) => res.blob());
+  //     if (blob.size > 5 * 1024 * 1024) {
+  //       toast(t('maxFileSize'), 'info');
+  //       return;
+  //     }
+  //     const path = await uploadFileToCDN(blob);
+  //     if (!path) return;
+
+  //     if (trackKey) {
+  //       setPreviews((prev) => ({
+  //         ...prev,
+  //         [trackKey]: imageSrc,
+  //       }));
+
+  //       setUploadNames((prev) => ({
+  //         ...prev,
+  //         [trackKey]: 'camera.jpg',
+  //       }));
+  //     }
+
+  //     setAnswerFile(path);
+  //   } catch (error: any) {
+  //     toast(error?.response?.data?.msg ?? 'Failed to upload photo', 'error');
+  //   } finally {
+  //     if (trackKey) {
+  //       setUploadingFiles((prev) => ({
+  //         ...prev,
+  //         [trackKey]: false,
+  //       }));
+  //     }
+  //   }
+  // };
+
+  const handleCaptureForField = async (
+    setAnswerFile: (url: string) => void,
+    trackKey?: string,
+  ) => {
     if (!webcamRef.current) return;
 
     const imageSrc = webcamRef.current.getScreenshot();
@@ -2191,14 +2338,21 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
     }
 
     try {
-      setScreenshot(imageSrc);
       const blob = await fetch(imageSrc).then((res) => res.blob());
+
       if (blob.size > 5 * 1024 * 1024) {
-        toast(t('maxFileSize'), 'info');
+        showSwal('error', t('maxFileSize'));
         return;
       }
+
       const path = await uploadFileToCDN(blob);
-      if (!path) return;
+
+      if (!path) {
+        throw new Error('Failed to upload photo');
+      }
+
+      // Baru tampilkan setelah upload berhasil
+      setScreenshot(imageSrc);
 
       if (trackKey) {
         setPreviews((prev) => ({
@@ -2213,8 +2367,23 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
       }
 
       setAnswerFile(path);
-    } catch (error: any) {
-      toast(error?.response?.data?.msg ?? 'Failed to upload photo', 'error');
+    } catch (err: any) {
+      showSwal(
+        'error',
+        err?.response?.data?.msg ||
+        err?.response?.data?.message ||
+        err?.message ||
+        'Failed to upload photo',
+      );
+
+      if (trackKey) {
+        setPreviews((prev) => ({
+          ...prev,
+          [trackKey]: null,
+        }));
+      }
+
+      setScreenshot(null);
     } finally {
       if (trackKey) {
         setUploadingFiles((prev) => ({
@@ -5135,7 +5304,7 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
 
   useEffect(() => {
     let isMounted = true;
-  
+
     const fetchParkingAvailable = async () => {
       if (
         !siteId ||
@@ -5621,9 +5790,7 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
       setActiveStep(0);
       onSuccess?.();
     } catch (err: any) {
-      console.error('[GROUP] Submit error:', err);
-      console.error('[GROUP] Zod issues:', err?.issues ?? err?.errors);
-      console.error('[GROUP] API response:', err?.response?.data);
+
 
       setNextDialogOpen(false);
       const errorData = err.response?.data;

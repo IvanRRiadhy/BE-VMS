@@ -286,6 +286,9 @@ const GuestAccessPass = ({
     }
   };
 
+  const isCheckedOut =
+    accessPass?.visitor_status?.toLowerCase() === 'checkout';
+
   if (loading) {
     return (
       <Card
@@ -752,6 +755,7 @@ const GuestAccessPass = ({
             startIcon={<IconCar size={18} />}
             disabled={
               isParkingLoading ||
+              isCheckedOut ||
               !accessPass.can_parking ||
               !accessPass.vehicle_type ||
               !accessPass.vehicle_plate_number ||
@@ -776,7 +780,7 @@ const GuestAccessPass = ({
             className="no-print"
             variant="contained"
             startIcon={<IconCar size={18} />}
-            disabled={isParkingLoading || !hasParkingMap}
+            disabled={isParkingLoading || isCheckedOut || !hasParkingMap}
             onClick={(event) => {
               event.stopPropagation();
               oOpenParkingMap?.();
