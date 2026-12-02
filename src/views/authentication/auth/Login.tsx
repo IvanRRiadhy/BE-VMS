@@ -88,7 +88,8 @@ const Login = () => {
   const [captchaCode, setCaptchaCode] = useState('');
   const [captchaError, setCaptchaError] = useState(false);
   const [captchaLoading, setCaptchaLoading] = useState(false);
-  const [employeeRole, setEmployeeRole] = useState('Admin');
+  const [employeeRole, setEmployeeRole] = useState('');
+  const [captchaErrorMessage, setCaptchaErrorMessage] = useState('');
   const generateCaptcha = async () => {
     try {
       setCaptchaLoading(true);
@@ -187,27 +188,93 @@ const Login = () => {
           navigate('/guest/dashboard');
           break;
       }
+
     } catch (err: any) {
-      if (err.response?.status === 429) {
+      const status = err.response?.status;
+      const responseData = err.response?.data;
+
+      if (status === 429) {
         setError(true);
-        setSnackbarMsg('Too many login attempts. Please wait a moment and try again.');
+        setSnackbarMsg(
+          'Too many login attempts. Please wait a moment and try again.'
+        );
         setSnackbarType('error');
         setSnackbarOpen(true);
         return;
       }
 
-      if (err.response) {
-        setError(true);
+      // CAPTCHA salah
+      if (config.ENABLE_CAPTCHA && status === 401) {
+        setError(false);
 
-        // Generate captcha baru hanya jika captcha aktif
+        await generateCaptcha();
+
+        setCaptchaError(true);
+        setCaptchaErrorMessage(
+          'Invalid CAPTCHA code. Please try again.'
+        );
+
+        setSnackbarMsg('Invalid CAPTCHA code. Please try again.');
+        setSnackbarType('error');
+        setSnackbarOpen(true);
+        return;
+      }
+
+      // Username / Password salah
+      if (status === 400) {
+        setError(true);
+        setSnackbarMsg(
+          responseData?.message ||
+          responseData?.msg ||
+          'Username or Password is invalid'
+        );
+        setSnackbarType('error');
+        setSnackbarOpen(true);
+
         if (config.ENABLE_CAPTCHA) {
           await generateCaptcha();
         }
+
+        return;
+      }
+
+      setError(true);
+      setSnackbarMsg(
+        responseData?.message ||
+        responseData?.msg ||
+        'Login failed. Please try again.'
+      );
+      setSnackbarType('error');
+      setSnackbarOpen(true);
+
+      if (config.ENABLE_CAPTCHA) {
+        await generateCaptcha();
       }
     } finally {
       setLoading(false);
     }
   }
+  //   } catch (err: any) {
+  //     if (err.response?.status === 429) {
+  //       setError(true);
+  //       setSnackbarMsg('Too many login attempts. Please wait a moment and try again.');
+  //       setSnackbarType('error');
+  //       setSnackbarOpen(true);
+  //       return;
+  //     }
+
+  //     if (err.response) {
+  //       setError(true);
+
+  //       // Generate captcha baru hanya jika captcha aktif
+  //       if (config.ENABLE_CAPTCHA) {
+  //         await generateCaptcha();
+  //       }
+  //     }
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // }
 
   // const guestSubmit = async (e: FormEvent<HTMLFormElement>) => {
   //   e.preventDefault();
@@ -1385,6 +1452,7 @@ const Login = () => {
                                         setCaptchaCode(e.target.value);
                                         if (captchaError) {
                                           setCaptchaError(false);
+                                          setCaptchaErrorMessage('');
                                         }
                                       }}
                                       error={captchaError}
