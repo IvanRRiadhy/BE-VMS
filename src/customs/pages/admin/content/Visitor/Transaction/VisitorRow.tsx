@@ -368,20 +368,19 @@ function VisitorRow({
                   Remove Visitor
                 </MenuItem>
               )} */}
-              {!isAdmin ||
-                (isHost && (
-                  <MenuItem
-                    onClick={() => {
-                      handleMenuClose();
-                      handleExtend?.();
-                    }}
-                    disabled={!canExtend}
-                    sx={{ gap: 1 }}
-                  >
-                    <IconClock size={20} />
-                    Extend Time
-                  </MenuItem>
-                ))}
+              {!isAdmin && isHost && (
+                <MenuItem
+                  onClick={() => {
+                    handleMenuClose();
+                    handleExtend?.();
+                  }}
+                  disabled={!canExtend}
+                  sx={{ gap: 1 }}
+                >
+                  <IconClock size={20} />
+                  Extend Time
+                </MenuItem>
+              )}
             </Menu>
           </Box>
         </TableCell>
