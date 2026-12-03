@@ -4,7 +4,7 @@ services:
       context: .
     environment:
       NODE_ENV: production
-      dockerfile: Dockerfile
+      dockerfile: DockerFile
     volumes:
       - .env:/app/.env
     ports:
