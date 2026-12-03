@@ -263,9 +263,9 @@ const Parking = () => {
     vehicle_type: item.vehicle_type,
     visitor_plate: item.visitor_plate,
 
-    visitor_status: item.status
-      ? item.status.charAt(0).toUpperCase() + item.status.slice(1)
-      : '-',
+    // visitor_status: item.status
+    //   ? item.status.charAt(0).toUpperCase() + item.status.slice(1)
+    //   : '-',
     area_name: item.area_name,
     area_code: item.area_code,
     // area_block_name: item.area_block_name,

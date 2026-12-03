@@ -25,6 +25,7 @@ import {
 } from '@tabler/icons-react';
 
 import moment from 'moment';
+import { formatDateTime } from 'src/utils/formatDatePeriodEnd';
 
 interface ParkingDetailCardProps {
     data: any;
@@ -39,11 +40,11 @@ const ParkingDetailCard = ({
 
     const isCheckin = data.status?.toLowerCase() === 'checkin';
 
-    const formatDate = (date: string | null) => {
-        if (!date) return '-';
+    // const formatDate = (date: string | null) => {
+    //     if (!date) return '-';
 
-        return moment(date).format('DD MMM YYYY, HH:mm');
-    };
+    //     return moment(date).format('DD MMM YYYY, HH:mm');
+    // };
 
     const DetailItem = ({
         label,
@@ -223,25 +224,25 @@ const ParkingDetailCard = ({
                 <Stack spacing={2}>
                     <DetailItem
                         label="Date In"
-                        value={formatDate(data.date_in)}
+                        value={formatDateTime(data.date_in)}
                         icon={<IconCalendar size={18} />}
                     />
 
                     <DetailItem
                         label="Date Out"
-                        value={formatDate(data.date_out)}
+                        value={formatDateTime(data.date_out)}
                         icon={<IconCalendar size={18} />}
                     />
 
                     <DetailItem
                         label="Check In At"
-                        value={formatDate(data.checkin_at)}
+                        value={formatDateTime(data.checkin_at)}
                         icon={<IconClock size={18} />}
                     />
 
                     <DetailItem
                         label="Check Out At"
-                        value={formatDate(data.checkout_at)}
+                        value={formatDateTime(data.checkout_at)}
                         icon={<IconClock size={18} />}
                     />
                 </Stack>

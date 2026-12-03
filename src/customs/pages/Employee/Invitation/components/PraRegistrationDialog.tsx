@@ -1,7 +1,6 @@
 import { Dialog, DialogContent, DialogTitle, IconButton } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import Praregist from '../Praregist';
-import FormWizardAddInvitation from 'src/customs/pages/admin/content/Visitor/Trx/FormWizardAddInvitation';
 
 type PreRegistrationDialogProps = {
   open: boolean;
