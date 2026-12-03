@@ -24,4 +24,4 @@ COPY serve.json ./serve.json
 
 EXPOSE 3001
 
-CMD ["serve", "-s", "dist", "-l", "3001"]
+CMD ["serve", "-s", "dist", "-l", "3001", "-c", "/app/serve.json"]
