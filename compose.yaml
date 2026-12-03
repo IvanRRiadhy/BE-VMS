@@ -9,3 +9,4 @@ services:
       - .env:/app/.env
     ports:
       - '3001:3001'
+    restart: unless-stopped

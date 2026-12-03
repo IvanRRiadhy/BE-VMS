@@ -15,6 +15,25 @@ import Spinner from './views/spinner/Spinner';
 import { loadRuntimeConfig } from './config';
 import { initializeAxiosBaseURL } from './customs/api/interceptor';
 
+window.addEventListener('vite:preloadError', (event) => {
+  event.preventDefault();
+
+  const key = 'vms-chunk-reload';
+  const lastReload = Number(
+    sessionStorage.getItem(key) || 0,
+  );
+
+  const now = Date.now();
+
+  // Maksimal satu kali reload dalam 30 detik
+  if (now - lastReload < 30000) {
+    return;
+  }
+
+  sessionStorage.setItem(key, String(now));
+
+  window.location.reload();
+});
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

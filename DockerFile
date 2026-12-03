@@ -1,19 +1,27 @@
 ARG NODE_VERSION=22.14.0
 
+# BUILD STAGE
 FROM node:${NODE_VERSION} AS build
+
 WORKDIR /app
 
 COPY package*.json ./
 RUN npm install --legacy-peer-deps
 
 COPY . .
+
 RUN npm run build
 
+# PRODUCTION STAGE
 FROM node:${NODE_VERSION}-alpine
+
 WORKDIR /app
 
 RUN npm install -g serve
+
 COPY --from=build /app/dist ./dist
+COPY serve.json ./serve.json
 
 EXPOSE 3001
+
 CMD ["serve", "-s", "dist", "-l", "3001"]
