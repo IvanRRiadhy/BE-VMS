@@ -203,7 +203,6 @@ const Login = () => {
         return;
       }
 
-      // CAPTCHA salah
       if (config.ENABLE_CAPTCHA && status === 401) {
         setError(false);
 
@@ -220,7 +219,6 @@ const Login = () => {
         return;
       }
 
-      // Username / Password salah
       if (status === 400) {
         setError(true);
         setSnackbarMsg(

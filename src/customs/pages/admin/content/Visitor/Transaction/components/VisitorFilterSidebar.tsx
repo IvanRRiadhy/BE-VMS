@@ -70,10 +70,12 @@ const VisitorFilterSidebar = ({
     isLoading: isLoadingInvitation,
   } = useInvitationVisitorType(
     {
-      'search[value]': debouncedVisitorTypeSearch,
+      ...(debouncedVisitorTypeSearch.trim() && {
+        'search[value]': debouncedVisitorTypeSearch,
+      }),
     },
     {
-      enabled: !isAdmin && debouncedVisitorTypeSearch.trim().length >= 1,
+      enabled: !isAdmin,
     },
   );
 

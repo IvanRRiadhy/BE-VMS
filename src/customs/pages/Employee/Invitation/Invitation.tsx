@@ -805,6 +805,10 @@ const Content = () => {
       };
 
       await updateExtend(payload);
+      await Promise.all([
+        refetchGroupDetail(),
+        refetch(),
+      ]);
 
       showSwal('success', 'Successfully extended visitor');
       setOpenExtendVisit(false);
