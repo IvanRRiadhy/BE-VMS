@@ -2,10 +2,10 @@ services:
   dev:
     build:
       context: .
+      dockerfile: Dockerfile
     environment:
       NODE_ENV: production
-      dockerfile: Dockerfile
     volumes:
       - .env:/app/.env
     ports:
-      - 3001:3001
+      - '3001:3001'
