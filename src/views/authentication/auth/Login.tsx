@@ -101,7 +101,7 @@ const Login = () => {
       setCaptchaId(response.captchaId);
       setCaptchaImage(response.image);
     } catch (error) {
-      console.error('Failed to generate captcha:', error);
+      // console.error('Failed to generate captcha:', error);
     } finally {
       setCaptchaLoading(false);
     }
@@ -121,7 +121,6 @@ const Login = () => {
 
     const config = getConfig();
 
-    // CAPTCHA hanya wajib jika ENABLE_CAPTCHA = true
     if (config.ENABLE_CAPTCHA && !captchaCode.trim()) {
       setCaptchaError(true);
       setLoading(false);
@@ -1320,6 +1319,7 @@ const Login = () => {
                                 <CustomTextField
                                   id="password"
                                   type={showPassword ? 'text' : 'password'}
+                                  autoComplete="current-password"
                                   variant="outlined"
                                   fullWidth
                                   placeholder="Enter your password"

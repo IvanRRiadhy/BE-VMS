@@ -373,6 +373,7 @@ export const getUpComingVisitors = async (params?: {
   showCheckout?: boolean;
   showBlock?: boolean;
   showExpired?: boolean;
+  showHost?: boolean;
   startDate?: string;
   endDate?: string;
 }): Promise<any> => {
@@ -401,6 +402,9 @@ export const getUpComingVisitors = async (params?: {
       ...(params?.showExpired !== undefined && {
         'show-expired': params.showExpired,
       }),
+      ...(params?.showHost !== undefined && {
+        'show-host': params.showHost,
+      }),
     },
   });
 
@@ -413,21 +417,27 @@ export const getUpComingPurpose = async (params?: {
   end_date?: string;
   visitor_type?: string;
   all_visitor_type?: string;
+  show_host?: string;
 }): Promise<any> => {
-  const response = await axiosInstance.get('/operator-invitation/upcoming-purpose', {
-    headers: {
-      Accept: 'application/json',
-    },
-    params: {
-      today: params?.today,
-      'start-date': params?.start_date,
-      'end-date': params?.end_date,
-      'visitor-type': params?.visitor_type,
-      'all-visitor-type': params?.all_visitor_type,
-    },
-  });
+  try {
+    const response = await axiosInstance.get('/operator-invitation/upcoming-purpose', {
+      headers: {
+        Accept: 'application/json',
+      },
+      params: {
+        today: params?.today,
+        'start-date': params?.start_date,
+        'end-date': params?.end_date,
+        'visitor-type': params?.visitor_type,
+        'all-visitor-type': params?.all_visitor_type,
+        'show-host': params?.show_host,
+      },
+    });
 
-  return response.data;
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
 };
 
 // operator-invitation/vehicle-count

@@ -45,6 +45,7 @@ const CustomNavListing: React.FC<CustomNavListingProps> = ({ itemData }) => {
                 pathWithoutLastPart={pathWithoutLastPart}
                 level={1}
                 onClick={undefined}
+                isLast={isLast}
               />
             );
           } else {

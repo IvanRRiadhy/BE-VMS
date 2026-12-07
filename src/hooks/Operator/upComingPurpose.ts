@@ -6,8 +6,9 @@ export const useUpcomingPurpose = () =>
         queryKey: ['upcoming-purpose'],
         queryFn: async () => {
             const res = await getUpComingPurpose({
-                today: 'true',
-                all_visitor_type: 'true',
+              today: 'true',
+              all_visitor_type: 'true',
+              show_host: 'false',
             });
 
             return res.collection ?? [];

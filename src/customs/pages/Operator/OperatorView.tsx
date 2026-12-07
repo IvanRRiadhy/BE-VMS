@@ -2774,6 +2774,7 @@ const OperatorView = () => {
       showBlock: visitorStatusFilter === 'block',
       showExpired: visitorStatusFilter === 'expired',
     }),
+    showHost: false,
   });
   const upcomingPurposeQuery = useUpcomingPurpose();
 
@@ -2787,6 +2788,7 @@ const OperatorView = () => {
     sortDir,
     search: purposeSearch,
     visitorType: selectedPurpose?.id,
+    showHost: false,
   });
 
   // Live Visitor

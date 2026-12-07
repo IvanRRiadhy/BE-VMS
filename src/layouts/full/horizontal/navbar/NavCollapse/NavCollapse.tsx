@@ -238,6 +238,7 @@ interface NavCollapseProps {
   pathDirect: any;
   hideMenu: any;
   onClick: any;
+  isLast?: any;
 }
 
 const NavCollapse = ({
@@ -246,6 +247,7 @@ const NavCollapse = ({
   pathWithoutLastPart,
   pathDirect,
   hideMenu,
+  isLast
 }: NavCollapseProps) => {
   const Icon = menu.icon;
   const theme = useTheme();
@@ -300,7 +302,10 @@ const NavCollapse = ({
     whiteSpace: 'nowrap',
 
     color: isActive ? theme.palette.common.white : theme.palette.text.secondary,
-
+    borderBottom:
+      level > 1 && !isLast
+        ? '1px solid rgba(0,0,0,0.10)'
+        : 'none',
     backgroundColor: isActive ? theme.palette.primary.main : 'transparent',
     transition: 'all 0.2s ease',
     '&:hover': {
@@ -364,7 +369,7 @@ const NavCollapse = ({
           level={level + 1}
           pathDirect={pathDirect}
           hideMenu={hideMenu}
-          onClick={function (): void {}}
+          onClick={function (): void { }}
           isLast={isLast}
         />
       );

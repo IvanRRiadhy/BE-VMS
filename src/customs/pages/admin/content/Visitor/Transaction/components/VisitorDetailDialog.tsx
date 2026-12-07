@@ -116,6 +116,8 @@ export default function VisitorDetailDialog({ open, onClose, visitor }: Props) {
     return new Date(b.issued_at).getTime() - new Date(a.issued_at).getTime();
   });
 
+  const parking = visitor?.parking ?? null;
+
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm" scroll="paper">
       <DialogTitle sx={{ pr: 7 }}>
@@ -302,7 +304,7 @@ export default function VisitorDetailDialog({ open, onClose, visitor }: Props) {
           </Stack>
         )}
 
-        {tab === 2 && (
+        {/* {tab === 2 && (
           <>
             <DetailItem
               label="Driving"
@@ -334,6 +336,80 @@ export default function VisitorDetailDialog({ open, onClose, visitor }: Props) {
               icon={<IconSquareRounded size={18} />}
             />
           </>
+        )} */}
+        {tab === 2 && (
+          <Stack spacing={1}>
+            <DetailItem
+              label="Driving"
+              value={visitor.is_driving ? 'Yes' : 'No'}
+              icon={<IconSteeringWheel size={18} />}
+            />
+
+            <DetailItem
+              label="Vehicle Type"
+              value={parking?.vehicle_type || visitor.vehicle_type || '-'}
+              icon={<IconCar size={18} />}
+            />
+
+
+
+            <DetailItem
+              label="Vehicle Plate"
+              value={visitor.vehicle_plate_number || '-'}
+              icon={<IconCar size={18} />}
+            />
+
+            <DetailItem
+              label="Parking Area"
+              value={parking?.parking_area_name || '-'}
+              icon={<IconMapPin size={18} />}
+            />
+
+            <DetailItem
+              label="Parking Slot"
+              value={parking?.parking_slot || '-'}
+              icon={<IconSquareRounded size={18} />}
+            />
+{/* 
+            <DetailItem
+              label="Parking Access"
+              value={parking?.visitor_give_access || '-'}
+              icon={<IconCircleCheck size={18} />}
+            /> */}
+
+            {/* <DetailItem
+              label="Grant At"
+              value={parking?.grant_at ? formatDateTime(parking.grant_at) : '-'}
+              icon={<IconCalendarEvent size={18} />}
+            /> */}
+
+            {parking?.maps_url && (
+              <Box mt={2}>
+                <Button
+                  fullWidth
+                  variant="contained"
+                  startIcon={<IconMapPin size={18} />}
+                  onClick={() => window.open(
+                    parking.maps_url,
+                    '_blank',
+                    'noopener,noreferrer'
+                  )}
+                >
+                  View Parking Map
+                </Button>
+              </Box>
+            )}
+
+            {!parking && (
+              <Typography
+                color="text.secondary"
+                textAlign="center"
+                py={3}
+              >
+                No parking data available
+              </Typography>
+            )}
+          </Stack>
         )}
         {/* {tab === 3 && (
           <Box

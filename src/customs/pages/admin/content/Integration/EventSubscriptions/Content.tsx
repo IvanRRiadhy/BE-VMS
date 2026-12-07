@@ -58,6 +58,7 @@ import {
   useLogdevs,
 } from 'src/hooks/EventSubscriptions';
 import { getVisitorTypeParking } from 'src/customs/api/types/ParkingIntegration';
+import AddSourceDialog from './components/AddSourceDialog';
 
 interface Integration {
   integration_list_id: string;
@@ -279,7 +280,6 @@ const Content = () => {
 
       setAddIntegrationOptions(response?.collection ?? []);
     } catch (error) {
-      console.error('Failed to fetch integration options:', error);
       setAddIntegrationOptions([]);
     } finally {
       setLoadingAddIntegrationOptions(false);
@@ -845,6 +845,17 @@ const Content = () => {
       };
     });
   };
+
+  const handleManualSourceChange = (
+    field: keyof typeof manualSourceForm,
+    value: string,
+  ) => {
+    setManualSourceForm((prev) => ({
+      ...prev,
+      [field]: value,
+    }));
+  };
+
   return (
     <PageContainer
       itemDataCustomNavListing={AdminNavListingData}
@@ -858,10 +869,6 @@ const Content = () => {
             p: { xs: 1.5, md: 1 },
           }}
         >
-          {/* =================================================
-              Integration Selector
-          ================================================= */}
-
           <Card
             elevation={0}
             sx={{
@@ -965,10 +972,6 @@ const Content = () => {
             </CardContent>
           </Card>
 
-          {/* =================================================
-              Stepper
-          ================================================= */}
-
           <Box
             sx={{
               px: 1,
@@ -1020,17 +1023,12 @@ const Content = () => {
               ))}
             </Stepper>
           </Box>
-
-          {/* =================================================
-              Main Selection Area
-          ================================================= */}
-
           <Box
             sx={{
               display: 'grid',
               gridTemplateColumns: {
                 xs: '1fr',
-                lg: '0.85fr 1.05fr 1.2fr',
+                lg: '0.7fr 1.5fr 1fr',
               },
               gap: 1,
               alignItems: 'stretch',
@@ -1980,61 +1978,13 @@ const Content = () => {
           </Stack>
         </Box>
 
-        <Dialog
+        <AddSourceDialog
           open={openAddSource}
           onClose={() => setOpenAddSource(false)}
-          fullWidth
-          maxWidth="sm"
-        >
-          <DialogTitle>
-            Add Source
-            <IconButton
-              size="small"
-              sx={{ position: 'absolute', right: 8, top: 8, color: 'grey.500' }}
-              onClick={() => setOpenAddSource(false)}
-            >
-              <CloseIcon />
-            </IconButton>
-          </DialogTitle>
-
-          <DialogContent dividers>
-            <Stack spacing={2} sx={{ mt: 1 }}>
-              <TextField
-                fullWidth
-                size="small"
-                label="External ID"
-                value={manualSourceForm.external_id}
-                onChange={(e) =>
-                  setManualSourceForm((prev) => ({
-                    ...prev,
-                    external_id: e.target.value,
-                  }))
-                }
-              />
-
-              <TextField
-                fullWidth
-                size="small"
-                label="Description"
-                value={manualSourceForm.description}
-                onChange={(e) =>
-                  setManualSourceForm((prev) => ({
-                    ...prev,
-                    description: e.target.value,
-                  }))
-                }
-              />
-            </Stack>
-          </DialogContent>
-
-          <DialogActions>
-            <Button onClick={() => setOpenAddSource(false)}>Cancel</Button>
-
-            <Button variant="contained" onClick={handleAddManualSource}>
-              Add Source
-            </Button>
-          </DialogActions>
-        </Dialog>
+          form={manualSourceForm}
+          onChange={handleManualSourceChange}
+          onSubmit={handleAddManualSource}
+        />
 
         <AddServerDialog
           open={openAddServer}

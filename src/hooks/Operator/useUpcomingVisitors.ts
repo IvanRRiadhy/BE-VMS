@@ -12,6 +12,7 @@ export const useUpcomingVisitors = ({
   showCheckout,
   showBlock,
   showExpired,
+  showHost,
   startDate,
   endDate,
 }: {
@@ -24,6 +25,7 @@ export const useUpcomingVisitors = ({
   showCheckout?: boolean;
   showBlock?: boolean;
   showExpired?: boolean;
+  showHost?: boolean;
   startDate?: string;
   endDate?: string;
 }) => {
@@ -39,6 +41,7 @@ export const useUpcomingVisitors = ({
       showCheckout,
       showBlock,
       showExpired,
+      showHost,
       startDate,
       endDate,
     ],
@@ -54,11 +57,12 @@ export const useUpcomingVisitors = ({
         showCheckout,
         showBlock,
         showExpired,
+        showHost,
         startDate,
         endDate,
       });
 
-        const filteredCollection = res.collection.filter((items: any) => items.is_host !== true);
+      const filteredCollection = res.collection.filter((items: any) => items.is_host !== true);
 
       return {
         recordsTotal: res.RecordsTotal,

@@ -27,8 +27,8 @@ import { openParkingBlocker } from 'src/customs/api/visitor';
 
 const Parking = () => {
   const [showInfo, setShowInfo] = useState(true);
-  // const publicUrl =
-  //   'https://parking-app.app.bio-experience.com/Maps/Public?blockSlotUid=d46a6a89-2c3f-4046-ac65-42af27b7287d';
+  const publicUrl =
+    'https://parking-app.app.bio-experience.com/Maps/Public?blockSlotUid=d46a6a89-2c3f-4046-ac65-42af27b7287d';
 
   const [parkingData, setParkingData] = useState<any>(null);
   const [viewMode, setViewMode] = useState<'map' | 'camera'>('map');
@@ -46,7 +46,7 @@ const Parking = () => {
   // }, [parkingData?.parking_map, viewMode]);
 
   const iframeUrl = React.useMemo(() => {
-    const parkingMap = parkingData?.parking_map?.trim();
+    const parkingMap = parkingData?.parking_map?.trim() || publicUrl;
 
     if (!parkingMap) return null;
 
