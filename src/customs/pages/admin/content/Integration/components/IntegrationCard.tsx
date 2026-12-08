@@ -1,4 +1,5 @@
 import { Box, Button, Divider } from '@mui/material';
+import { IconPlus } from '@tabler/icons-react';
 import { BrandType } from 'src/customs/api/models/Admin/Integration';
 
 interface IntegrationCardProps {
@@ -53,7 +54,8 @@ const IntegrationCard = ({ integration, onAdd }: IntegrationCardProps) => {
                 <Button
                     // fullWidth
                     variant="contained"
-                    color="success"
+                    color="primary"
+                    startIcon={<IconPlus />}
                     onClick={() => onAdd(integration)}
                 >
                     Add Integration

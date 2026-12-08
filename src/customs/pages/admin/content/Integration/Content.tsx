@@ -102,6 +102,7 @@ const Content = () => {
         api_type_auth: item.api_type_auth,
         api_url: item.api_url || '',
         active: item.is_active ?? false,
+        status: item.connected_status
       })),
     [integrationResponse],
   );

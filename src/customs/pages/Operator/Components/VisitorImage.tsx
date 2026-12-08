@@ -15,14 +15,6 @@ import {
   MenuItem,
   Select,
   Stack,
-  Tab,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
-  Tabs,
   Typography,
 } from '@mui/material';
 
@@ -99,72 +91,76 @@ const VisitorImage = ({
     setOpenAllPurpose(false);
   };
 
-  const visitorTypeDefaults = [
-    {
-      id: 'general-visitor',
-      name: 'General Visitor',
-      background: '#E8F3FF',
-      text: '#2F80ED',
-    },
-    {
-      id: 'all-access-vip',
-      name: 'All Access',
-      background: '#FFF4D6',
-      text: '#B77900',
-    },
+  // const visitorTypeDefaults = [
+  //   {
+  //     id: 'general-visitor',
+  //     name: 'General Visitor',
+  //     background: '#E8F3FF',
+  //     text: '#2F80ED',
+  //   },
+  //   {
+  //     id: 'all-access-vip',
+  //     name: 'All Access',
+  //     background: '#FFF4D6',
+  //     text: '#B77900',
+  //   },
 
-    // {
-    //   id: 'staff',
-    //   name: 'Staff',
-    //   background: '#EAF8F1',
-    //   text: '#249B62',
-    // },
-    {
-      id: 'remise',
-      name: 'Remise',
-      background: '#FFF6E5',
-      text: '#D99000',
-    },
-    //CIT
-    {
-      id: 'cit',
-      name: 'CIT',
-      background: '#a8f5caff',
-      text: '#2F80ED',
-    },
-    {
-      id: 'utility-maintenance',
-      name: 'Utility Maintenance',
-      background: '#F1EDFF',
-      text: '#7257C7',
-    },
-  ];
+  //   // {
+  //   //   id: 'staff',
+  //   //   name: 'Staff',
+  //   //   background: '#EAF8F1',
+  //   //   text: '#249B62',
+  //   // },
+  //   {
+  //     id: 'remise',
+  //     name: 'Remise',
+  //     background: '#FFF6E5',
+  //     text: '#D99000',
+  //   },
+  //   //CIT
+  //   {
+  //     id: 'cit',
+  //     name: 'CIT',
+  //     background: '#a8f5caff',
+  //     text: '#2F80ED',
+  //   },
+  //   {
+  //     id: 'utility-maintenance',
+  //     name: 'Utility Maintenance',
+  //     background: '#F1EDFF',
+  //     text: '#7257C7',
+  //   },
+  // ];
 
-  const visiblePurposess = visitorTypeDefaults
-    .map((type) => {
-      const item = todayVisitingPurpose?.find(
-        (item: any) => item.name?.toLowerCase() === type.name.toLowerCase(),
-      );
+  // const visiblePurposess = visitorTypeDefaults
+  //   .map((type) => {
+  //     const item = todayVisitingPurpose?.find(
+  //       (item: any) => item.name?.toLowerCase() === type.name.toLowerCase(),
+  //     );
 
-      return {
-        ...type,
-        count: item?.count ?? 0,
-        originalData: item,
-      };
-    })
-    .slice(0, 6);
+  //     return {
+  //       ...type,
+  //       count: item?.count ?? 0,
+  //       originalData: item,
+  //     };
+  //   })
+  //   .slice(0, 6);
 
-  const allVisitorTypes = visitorTypeDefaults.map((type) => {
-    const item = todayVisitingPurpose?.find(
-      (item: any) => item.name?.toLowerCase() === type.name.toLowerCase(),
-    );
+  // const allVisitorTypes = visitorTypeDefaults.map((type) => {
+  //   const item = todayVisitingPurpose?.find(
+  //     (item: any) => item.name?.toLowerCase() === type.name.toLowerCase(),
+  //   );
 
-    return {
-      ...type,
-      count: item?.count ?? 0,
-      originalData: item,
-    };
-  });
+  //   return {
+  //     ...type,
+  //     count: item?.count ?? 0,
+  //     originalData: item,
+  //   };
+  // });
+
+  const visiblePurposess = todayVisitingPurpose?.slice(0, 6) ?? [];
+
+  const allVisitorTypes = todayVisitingPurpose ?? [];
 
   const [vehicleTab, setVehicleTab] = useState(0);
 
@@ -270,6 +266,8 @@ const VisitorImage = ({
           {visiblePurposes.length > 0 ? (
             <>
               {visiblePurposess.map((item: any) => {
+                const colors = getColorByName(item.name);
+
                 return (
                   <Grid size={{ xs: 12, lg: 6 }} key={item.id}>
                     <Card
@@ -277,8 +275,8 @@ const VisitorImage = ({
                         flex: 1,
                         p: 0,
                         borderRadius: 2,
-                        backgroundColor: item.background,
-                        color: item.text,
+                        backgroundColor: colors.background,
+                        color: colors.text,
                         boxShadow: '0 4px 12px rgba(0, 0, 0, 0.06)',
                         transition: 'all 0.3s ease',
                         '&:hover': {
@@ -308,9 +306,13 @@ const VisitorImage = ({
                   </Button>
                 </Grid>
               )} */}
-              {visitorTypeDefaults.length > 6 && (
+              {todayVisitingPurpose.length > 6 && (
                 <Grid size={12}>
-                  <Button fullWidth variant="outlined" onClick={handleOpenAllVisitingPurpose}>
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    onClick={handleOpenAllVisitingPurpose}
+                  >
                     View All
                   </Button>
                 </Grid>
@@ -363,7 +365,7 @@ const VisitorImage = ({
             handleOpen(captureVehicle, 'Capture Vehicle')
           }
         />
-      
+
       </Grid>
       {/* <AlertCard
           isFullscreen={isFullscreen}

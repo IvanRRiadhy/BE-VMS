@@ -151,6 +151,7 @@ export const getCurrentlyVisiting = async (options?: {
   startDate?: string;
   endDate?: string;
   today?: string;
+  'my-schedule'?: boolean;
 }): Promise<any> => {
   try {
     const params: any = {};
@@ -189,6 +190,76 @@ export const getCurrentlyVisiting = async (options?: {
 
     if (options?.entity_id) {
       params['entity-id'] = options.entity_id;
+    }
+
+    if(options?.['my-schedule'] !== undefined) {
+      params['my-schedule'] = options['my-schedule'];
+    }
+
+    const response = await axiosInstance.get('/dashboard-visitor/currently-visiting', {
+      params,
+    });
+
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+
+export const getCurrentlyVisitingInvitation = async (options?: {
+  start?: number;
+  length?: number;
+  sort_dir?: string;
+  keyword?: string;
+  approval_status?: string;
+  entity_id?: string;
+  startDate?: string;
+  endDate?: string;
+  today?: string;
+  'invite'?: boolean;
+}): Promise<any> => {
+  try {
+    const params: any = {};
+
+    if (options?.startDate) {
+      params['start-date'] = options.startDate;
+    }
+
+    if (options?.endDate) {
+      params['end-date'] = options.endDate;
+    }
+
+    if (options?.today) {
+      params.today = options.today;
+    }
+
+    if (options?.start !== undefined) {
+      params.start = options.start;
+    }
+
+    if (options?.length !== undefined) {
+      params.length = options.length;
+    }
+
+    if (options?.sort_dir) {
+      params.sort_dir = options.sort_dir;
+    }
+
+    if (options?.keyword) {
+      params['search[value]'] = options.keyword;
+    }
+
+    if (options?.approval_status) {
+      params['approval-status'] = options.approval_status;
+    }
+
+    if (options?.entity_id) {
+      params['entity-id'] = options.entity_id;
+    }
+
+    if (options?.['invite'] !== undefined) {
+      params['invite'] = options['invite'];
     }
 
     const response = await axiosInstance.get('/dashboard-visitor/currently-visiting', {

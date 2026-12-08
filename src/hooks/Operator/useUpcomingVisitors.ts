@@ -77,7 +77,10 @@ export const useUpcomingVisitors = ({
           site_place_name: items.site_place_name,
           agenda: items.agenda,
           visitor_period_start: formatDateTime(items.visitor_period_start),
-          visitor_period_end: formatDateTime(items.visitor_period_end, items.extend_visitor_period),
+          visitor_period_end:
+            items.visitor_period_end === '9999-01-01T00:00:00'
+              ? '-'
+              : formatDateTime(items.visitor_period_end, items.extend_visitor_period),
           visitor_status: items.visitor_status,
           vehicle_type: items.vehicle_type,
           vehicle_plate_number: items.vehicle_plate_number,

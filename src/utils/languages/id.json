@@ -144,7 +144,10 @@
   "card": {
     "number": "Nomor Kartu",
     "inputCardNumber": "Masukkan Nomor Kartu atau Tap Kartu",
-    "returnCard": "Pengembalian Kartu"
+    "returnCard": "Pengembalian Kartu",
+    "returnCheckoutTitle": "Akhiri Akses Visitor?",
+    "returnCheckoutWarning": "Jika melakukan checkout sekarang, akses visitor akan langsung berakhir, termasuk akses untuk sisa hari kunjungan yang sudah dijadwalkan. Apakah Anda ingin melanjutkan?",
+    "continueCheckout": "Ya, Checkout"
   },
   "parking": {
     "information": "Informasi Parkir",
@@ -157,6 +160,7 @@
     "parkingSlot": "Slot Parkir",
     "parkingInstruction": "Pastikan kendaraan Anda diparkir pada slot parkir yang telah ditentukan."
   },
+  "visitorPeriodValidation": "Jika tanggal kunjungan berbeda, waktu mulai dan waktu selesai juga harus berbeda. Waktu selesai harus lebih besar dari waktu mulai.",
   "noImage": "Tidak ada gambar",
   "searchVisitor": "Cari Pengunjung",
   "name": "Nama",
@@ -312,5 +316,14 @@
     "monthlyVisitorGrowth": "Pertumbuhan Pengunjung (Tren Bulanan)",
     "visitorGrowthSummary": "Ringkasan Pertumbuhan Pengunjung",
     "alarmAndRisk": "Alarm & Risiko"
+  },
+  "operatorView": {
+    "alreadyCheckedOut": "Pengunjung sudah melakukan Check Out.",
+    "mustCheckInFirst": "Pengunjung harus melakukan Check In terlebih dahulu sebelum Check Out.",
+    "alreadyCheckedIn": "Pengunjung sudah melakukan Check In.",
+    "blockReasonPlaceholder": "Silakan masukkan alasan untuk memblokir pengunjung ini:",
+    "unblockReasonPlaceholder": "Silakan masukkan alasan untuk membuka blokir pengunjung ini:",
+    "reasonInputPlaceholder": "Masukkan alasan...",
+    "reasonMinLength": "Alasan harus terdiri dari minimal 3 karakter."
   }
 }

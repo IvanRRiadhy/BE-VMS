@@ -78,7 +78,8 @@ const VisitorInformation = ({
   lgUp,
   handleOpenEnableEdit,
   handleOpenQrCode,
-  isValidated
+  isValidated,
+  getColorByName,
 }: any) => {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -306,17 +307,23 @@ const VisitorInformation = ({
                   )}
                 </Box>
                 <Stack direction="row" spacing={1} flexWrap="wrap" useFlexGap mb={1} mt={1}>
-                  {invitationCode[0]?.visitor_type_name?.trim() && (
-                    <Chip
-                      size="small"
-                      label={invitationCode[0].visitor_type_name}
-                      sx={{
-                        backgroundColor: visitorType?.background ?? '#F5F5F5',
-                        color: visitorType?.text ?? '#666',
-                        fontWeight: 600,
-                      }}
-                    />
-                  )}
+                  {invitationCode[0]?.visitor_type_name?.trim() && (() => {
+                    const colors = getColorByName(
+                      invitationCode[0].visitor_type_name
+                    );
+
+                    return (
+                      <Chip
+                        size="small"
+                        label={invitationCode[0].visitor_type_name}
+                        sx={{
+                          backgroundColor: colors.background,
+                          color: colors.text,
+                          fontWeight: 600,
+                        }}
+                      />
+                    );
+                  })()}
                 </Stack>
 
                 <Divider sx={{ mb: 1 }} />

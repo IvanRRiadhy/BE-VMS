@@ -132,6 +132,12 @@ type CardActionType = 'Swipe' | 'Give';
 const OperatorView = () => {
   const theme = useTheme();
   const lgUp = useMediaQuery(theme.breakpoints.up('lg'));
+  const [snackbar, setSnackbar] = useState<{
+    open: boolean;
+    message: string;
+    severity: AlertColor;
+  }>({ open: false, message: '', severity: 'info' });
+
   const { t } = useTranslation();
   const dataImage = [infoPic];
   const [invitationCode, setInvitationCode] = useState<any[]>([]);
@@ -219,10 +225,6 @@ const OperatorView = () => {
     CreateVisitorRequestSchema.parse({}),
   );
   const [swipePayload, setSwipePayload] = useState<any[]>([]);
-  const parkingData = [
-    { id: 1, vehicle_type: 'Car', vehicle_plate_number: 'BG 817 AS' },
-    { id: 2, vehicle_type: 'Motorcycle', vehicle_plate_number: 'B 1512 AA' },
-  ];
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [typeVisitor, setTypeVisitor] = useState('live');
   const { sites } = useInvitationSite();
@@ -241,6 +243,15 @@ const OperatorView = () => {
   const handleOpenMore = () => setOpenMore(true);
   const [vtLoading, setVTLoading] = useState(false);
   const [isLoadingCards, setIsLoadingCards] = useState(false);
+  const [revokeAccessControls, setRevokeAccessControls] = useState<any[]>([]);
+  const [isLoadingRevokeAccess, setIsLoadingRevokeAccess] = useState(false);
+  const [openExtendDialog, setOpenExtendDialog] = useState(false);
+  const [selectedExtendCard, setSelectedExtendCard] = useState<any>(null);
+  const [selectedExtendVisitor, setSelectedExtendVisitor] = useState<any>(null);
+  const [detailAccessControls, setDetailAccessControls] = useState<any[]>([]);
+  const [isLoadingDetailAccess, setIsLoadingDetailAccess] = useState(false);
+  const [accessMode, setAccessMode] = useState<'extend' | 'revoke' | 'detail'>('extend');
+
   const {
     data: visitorDetail,
     isLoading,
@@ -251,11 +262,6 @@ const OperatorView = () => {
 
   const visitorTrackerData = visitorDetail?.collection;
 
-  const [snackbar, setSnackbar] = useState<{
-    open: boolean;
-    message: string;
-    severity: AlertColor;
-  }>({ open: false, message: '', severity: 'info' });
 
   const toast = (message: string, severity: AlertColor = 'info') => {
     setSnackbar((s) => ({ ...s, open: false }));
@@ -613,9 +619,12 @@ const OperatorView = () => {
       hash = name.charCodeAt(i) + ((hash << 5) - hash);
     }
 
-    const hue = Math.abs(hash % 360);
+    const hue = Math.abs(hash) % 360;
 
-    return `hsl(${hue}, 70%, 55%)`;
+    return {
+      background: `hsl(${hue}, 65%, 94%)`,
+      text: `hsl(${hue}, 55%, 35%)`,
+    };
   }
 
   const handleExtend = async (e: React.FormEvent) => {
@@ -1175,7 +1184,7 @@ const OperatorView = () => {
       baseTime.add(extendMinutes, 'minutes');
     }
 
-    return baseTime.tz(moment.tz.guess()).format('DD MMM YYYY, HH:mm');
+    return baseTime.tz(moment.tz.guess()).format('DD MMMM YYYY, HH:mm');
   };
 
   const visitorsForSwipe = useMemo(() => {
@@ -1446,36 +1455,101 @@ const OperatorView = () => {
     };
 
     let reason = '';
+
+    let isCheckoutConfirmed = false;
+
     if (action === 'Checkin' || action === 'Checkout') {
-      const visitor = relatedVisitors.find((v) => v.id?.toLowerCase() === id?.toLowerCase());
+      const visitor = relatedVisitors.find(
+        (v) => v.id?.toLowerCase() === id?.toLowerCase()
+      );
+
+      const invitationVisitor = invitationCode?.find(
+        (v) => v.id?.toLowerCase() === id?.toLowerCase()
+      );
 
       const isPraRegisterDone =
-        visitor?.is_praregister_done ?? invitationCode?.[0]?.is_praregister_done;
+        visitor?.is_praregister_done ??
+        invitationVisitor?.is_praregister_done;
 
-      const visitorStatus = visitor?.visitor_status ?? invitationCode?.[0]?.visitor_status;
+      const visitorStatus =
+        visitor?.visitor_status ??
+        invitationVisitor?.visitor_status;
 
       // Pra Register belum selesai
-      if (!isPraRegisterDone) {
-        showSwal('info', 'Visitor must complete Pra Register before Check in/Check out.', 3000);
-        return false;
-      }
+      // if (!isPraRegisterDone) {
+      //   showSwal(
+      //     'info',
+      //     'Visitor must complete Pra Register before Check in/Check out.',
+      //     3000
+      //   );
+      //   return false;
+      // }
 
-      // Belum Checkin → tidak boleh Checkout
-      if (action === 'Checkout' && visitorStatus !== 'Checkin') {
-        showSwal('info', 'Visitor must Check in first before Check out.', 3000);
-        return false;
-      }
-
-      // Sudah Checkin → tidak boleh Checkin lagi
-      if (action === 'Checkin' && visitorStatus === 'Checkin') {
-        showSwal('info', 'Visitor is already Check In.', 3000);
-        return false;
-      }
-
-      // Sudah Checkout → tidak boleh Checkin/Checkout lagi
+      // Sudah Checkout
       if (visitorStatus === 'Checkout') {
-        showSwal('info', 'Visitor has already Check Out.', 3000);
+        showSwal('info', t('operatorView.alreadyCheckedOut'), 3000);
         return false;
+      }
+
+      // Checkout hanya boleh jika sudah Checkin
+      if (action === 'Checkout' && visitorStatus !== 'Checkin') {
+        showSwal(
+          'info',
+          t('operatorView.mustCheckInFirst'),
+          3000
+        );
+        return false;
+      }
+
+      // Tidak boleh Checkin dua kali
+      if (action === 'Checkin' && visitorStatus === 'Checkin') {
+        showSwal('info', t('operatorView.alreadyCheckedIn'), 3000);
+        return false;
+      }
+
+
+      if (action === 'Checkout') {
+        const visitStart =
+          visitor?.visitor_period_start ??
+          invitationVisitor?.visitor_period_start;
+
+        const visitEnd =
+          visitor?.visitor_period_end ??
+          invitationVisitor?.visitor_period_end;
+
+        if (visitStart && visitEnd) {
+          const now = dayjs.utc();
+          const startDate = dayjs.utc(visitStart);
+
+          // Checkout dilakukan pada hari yang berbeda dari tanggal mulai kunjungan
+          const isDifferentDay = !now.isSame(startDate, 'day');
+
+          if (isDifferentDay) {
+            const formattedEndDate = formatDateTime(visitEnd);
+
+            const result = await Swal.fire({
+              icon: 'warning',
+              title: t('card.returnCheckoutTitle'),
+              html: `
+          ${t('card.returnCheckoutWarning')}
+          <br /><br />
+          <strong>Visit End Date & Time:</strong>
+          <br />
+          ${formattedEndDate}
+        `,
+              showCancelButton: true,
+              confirmButtonText: t('card.continueCheckout'),
+              confirmButtonColor: '#dc2626',
+              cancelButtonText: 'Cancel',
+              reverseButtons: true,
+              target: containerRef.current,
+            });
+
+            if (!result.isConfirmed) return false;
+
+            isCheckoutConfirmed = true;
+          }
+        }
       }
     }
 
@@ -1493,11 +1567,11 @@ const OperatorView = () => {
           title: action === 'Block' ? 'Block Visitor' : 'Unblock Visitor',
           text:
             action === 'Block'
-              ? 'Please provide a reason for blocking this visitor:'
-              : 'Please provide a reason for unblocking this visitor:',
+              ? t('operatorView.blockReasonPlaceholder')
+              : t('operatorView.unblockReasonPlaceholder'),
 
           input: 'text',
-          inputPlaceholder: 'Enter reason...',
+          inputPlaceholder: t('operatorView.reasonInputPlaceholder'),
           inputAttributes: {
             maxlength: '200',
           },
@@ -1519,7 +1593,7 @@ const OperatorView = () => {
 
           inputValidator: (value) => {
             if (!value || value.trim().length < 3) {
-              return 'Reason must be at least 3 characters long.';
+              return t('operatorView.reasonMinLength');
             }
 
             return null;
@@ -1533,96 +1607,11 @@ const OperatorView = () => {
         reason = inputReason.trim();
       }
 
-      // if (action === 'Block' || action === 'Unblock') {
-      //   const reasonOptions =
-      //     action === 'Block'
-      //       ? [
-      //           'Security Violation',
-      //           'Unauthorized Access',
-      //           'Policy Violation',
-      //           'Suspicious Activity',
-      //           'Visitor Requested',
-      //           'Others',
-      //         ]
-      //       : [
-      //           'Issue Resolved',
-      //           'Access Restored',
-      //           'Approved by Management',
-      //           'Visitor Request',
-      //           'Others',
-      //         ];
-      //   const { value: formValue } = await Swal.fire({
-      //     icon: 'info',
-      //     target: containerRef.current,
-      //     title: action === 'Block' ? 'Block Visitor' : 'Unblock Visitor',
-      //     html: ` <select id="swal-reason-select" class="swal2-select" style="width: 80%; margin: 15px auto;" > <option value="">Select reason</option> ${reasonOptions
-      //       .map((option) => `<option value="${option}">${option}</option>`)
-      //       .join(
-      //         '',
-      //       )} </select> <textarea id="swal-reason-other" class="swal2-textarea" placeholder="Enter reason..." maxlength="200" style="display:none; width:80%; margin:10px auto;" ></textarea> `,
-      //     showCloseButton: true,
-      //     showCancelButton: true,
-      //     confirmButtonText: action === 'Block' ? 'Yes' : 'Yes',
-      //     confirmButtonColor: '#16a34a',
-      //     cancelButtonText: 'Cancel',
-      //     reverseButtons: true,
-      //     customClass: {
-      //       title: 'swal2-title-custom',
-      //       popup: 'swal-popup-custom',
-      //       closeButton: 'swal-close-red',
-      //     },
-      //     didOpen: () => {
-      //       const select = document.getElementById(
-      //         'swal-reason-select',
-      //       ) as HTMLSelectElement | null;
-      //       const textarea = document.getElementById(
-      //         'swal-reason-other',
-      //       ) as HTMLTextAreaElement | null;
-      //       select?.addEventListener('change', () => {
-      //         if (!textarea) return;
-      //         textarea.style.display = select.value === 'Others' ? 'block' : 'none';
-      //         if (select.value !== 'Others') {
-      //           textarea.value = '';
-      //         }
-      //       });
-      //     },
-      //     preConfirm: () => {
-      //       const select = document.getElementById(
-      //         'swal-reason-select',
-      //       ) as HTMLSelectElement | null;
-      //       const textarea = document.getElementById(
-      //         'swal-reason-other',
-      //       ) as HTMLTextAreaElement | null;
-      //       const selectedReason = select?.value ?? '';
-      //       if (!selectedReason) {
-      //         Swal.showValidationMessage('Please select a reason.');
-      //         return false;
-      //       }
-      //       if (selectedReason === 'Others') {
-      //         const customReason = textarea?.value.trim() ?? '';
-      //         if (!customReason) {
-      //           Swal.showValidationMessage('Please enter a reason.');
-      //           return false;
-      //         }
-      //         if (customReason.length < 3) {
-      //           Swal.showValidationMessage('Reason must be at least 3 characters long.');
-      //           return false;
-      //         }
-      //         return customReason;
-      //       }
-      //       return selectedReason;
-      //     },
-      //   });
-      //   if (!formValue) {
-      //     return;
-      //   }
-      //   reason = formValue;
-      // }
 
       // =========================================================
       // CONFIRM CHECKIN / CHECKOUT
       // =========================================================
-      else {
+      else if (!isCheckoutConfirmed) {
         const confirm = await Swal.fire({
           title: `Do you want to ${actionLabelMap[action]}?`,
 
@@ -2597,7 +2586,6 @@ const OperatorView = () => {
         };
 
         // console.log('Final Payload:', payload);
-
         const res = await createGiveAccessOperator(payload);
         // console.log('Access Action Response:', JSON.stringify(res, null, 2));
         const backendMsg =
@@ -2749,7 +2737,6 @@ const OperatorView = () => {
   type VisitorStatusFilter = 'all' | 'checkout' | 'block' | 'expired';
 
   const [visitorStatusFilter, setVisitorStatusFilter] = useState<VisitorStatusFilter>('all');
-
   const [livePage, setLivePage] = useState(0);
   const [liveRowsPerPage, setLiveRowsPerPage] = useState(10);
   const [liveSearch, setLiveSearch] = useState('');
@@ -3016,7 +3003,7 @@ const OperatorView = () => {
   const [openDetailQrCode, setOpenDetailQrCode] = useState(false);
   const handleOpenDetailQrCode = () => setOpenDetailQrCode(true);
 
-  const handleReturnAndCheckout = async () => {
+  const executeReturnAndCheckout = async () => {
     try {
       if (!returnCardNumber.trim()) {
         showSwal('warning', t('card.inputCardNumber'));
@@ -3037,13 +3024,19 @@ const OperatorView = () => {
 
       const visitorStatus = visitor?.visitor_status ?? invitationCode?.[0]?.visitor_status;
 
-      if (!isPraRegisterDone) {
-        showSwal('info', 'Visitor must complete Pra Register before Check out.', 3000);
+      // if (!isPraRegisterDone) {
+      //   showSwal('info', 'Visitor must complete Pra Register before Check out.', 3000);
+      //   return;
+      // }
+
+      if (visitorStatus === 'Checkout') {
+        showSwal('info', t('operatorView.alreadyCheckedOut'), 3000);
         return;
       }
 
+      // Visitor belum Checkin
       if (visitorStatus !== 'Checkin') {
-        showSwal('info', 'Visitor must Check in first before Check out.', 3000);
+        showSwal('info', t('operatorView.mustCheckInFirst'), 3000);
         return;
       }
 
@@ -3100,6 +3093,52 @@ const OperatorView = () => {
     }
   };
 
+  const handleReturnAndCheckout = async () => {
+    const id =
+      selectedVisitorId ??
+      selectedVisitors[0]?.id ??
+      invitationCode?.[0]?.id;
+
+    const selectedVisitor = relatedVisitors.find(
+      (v) => v.id?.toLowerCase() === id?.toLowerCase()
+    );
+
+    const visitEnd = selectedVisitor?.visitor_period_end;
+
+    if (visitEnd) {
+      const today = dayjs.utc().startOf('day');
+      const endDate = dayjs.utc(visitEnd).startOf('day');
+
+      if (today.isBefore(endDate)) {
+        const formattedEndDate = formatDateTime(visitEnd);
+
+        const result = await Swal.fire({
+          icon: 'warning',
+          title: t('card.returnCheckoutTitle'),
+          html: `
+          ${t('card.returnCheckoutWarning')}
+          <br /><br />
+          <strong>Visit End Date & Time:</strong>
+          <br />
+          ${formattedEndDate}
+        `,
+          showCancelButton: true,
+          confirmButtonText: t('card.continueCheckout'),
+          confirmButtonColor: '#dc2626',
+          cancelButtonText: 'Cancel',
+          reverseButtons: true,
+        });
+
+        if (!result.isConfirmed) return;
+      }
+    }
+
+    await executeReturnAndCheckout();
+  };
+
+
+
+  // Extend and revoke access
   const {
     data: invitationAccessControl,
     isLoading: isLoadingAccess,
@@ -3108,14 +3147,6 @@ const OperatorView = () => {
 
   const accessControls = invitationAccessControl?.collection ?? [];
 
-  const [revokeAccessControls, setRevokeAccessControls] = useState<any[]>([]);
-  const [isLoadingRevokeAccess, setIsLoadingRevokeAccess] = useState(false);
-  const [openExtendDialog, setOpenExtendDialog] = useState(false);
-  const [selectedExtendCard, setSelectedExtendCard] = useState<any>(null);
-  const [selectedExtendVisitor, setSelectedExtendVisitor] = useState<any>(null);
-  const [detailAccessControls, setDetailAccessControls] = useState<any[]>([]);
-  const [isLoadingDetailAccess, setIsLoadingDetailAccess] = useState(false);
-  const [accessMode, setAccessMode] = useState<'extend' | 'revoke' | 'detail'>('extend');
 
   const handleOpenExtendAccess = (card: any, visitor: any) => {
     setAccessMode('extend');
@@ -3203,6 +3234,7 @@ const OperatorView = () => {
     setSelectedExtendVisitor(null);
   };
 
+  // Validate
   const {
     data: validationData,
     isLoading: isLoadingValidation,
@@ -3881,7 +3913,6 @@ const OperatorView = () => {
             setActionButton('');
             setOpenParking(false);
           }}
-          data={parkingData}
           visitorType={visitorType}
         />
 

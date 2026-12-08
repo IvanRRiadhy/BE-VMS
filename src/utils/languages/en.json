@@ -141,10 +141,14 @@
   "tapShowDetail": "Tap to show detail",
   "selectGroupFromTheList": "Select group from the list",
   "selectVisitorFromTheList": "Select visitor from the list",
+  "visitorPeriodValidation": "If the dates are different, the start and end times must also be different. The end time must be later than the start time.",
   "card": {
     "number": "Card Number",
     "inputCardNumber": "Input Card Number or Tap Card",
-    "returnCard": "Return Card"
+    "returnCard": "Return Card",
+    "returnCheckoutTitle": "End Visitor Access?",
+    "returnCheckoutWarning": "Check out now will immediately end this visitor's access, including any remaining scheduled visit days. Do you want to continue?",
+    "continueCheckout": "Yes, Check Out"
   },
   "parking": {
     "information": "Parking Information",
@@ -313,5 +317,14 @@
     "monthlyVisitorGrowth": "Visitor Growth (Monthly Trend)",
     "visitorGrowthSummary": "Visitor Growth Summary",
     "alarmAndRisk": "Alarms & Risks"
+  },
+  "operatorView": {
+    "alreadyCheckedOut": "Visitor has already checked out.",
+    "mustCheckInFirst": "Visitor must check in first before checking out.",
+    "alreadyCheckedIn": "Visitor is already checked in.",
+    "blockReasonPlaceholder": "Please provide a reason for blocking this visitor:",
+    "unblockReasonPlaceholder": "Please provide a reason for unblocking this visitor:",
+    "reasonInputPlaceholder": "Enter reason...",
+    "reasonMinLength": "Reason must be at least 3 characters long."
   }
 }

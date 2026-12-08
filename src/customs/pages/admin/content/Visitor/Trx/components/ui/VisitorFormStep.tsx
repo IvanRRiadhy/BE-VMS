@@ -157,31 +157,44 @@ const VisitorFormStep = ({
                 );
 
               return (
-                <Table>
-                  <TableBody>
-                    {renderDetailRows(
-                      visibleForms.map(({ item }: any) => item),
-                      (index, field, value) => {
-                        // Add Transaction tidak boleh mengubah Purpose Visit
-                        if (isAddTransaction) return;
+                <>
+                  <Table>
+                    <TableBody>
+                      {renderDetailRows(
+                        visibleForms.map(({ item }: any) => item),
+                        (index, field, value) => {
+                          if (isAddTransaction) return;
 
-                        const originalIndex = visibleForms[index]?.originalIndex;
+                          const originalIndex = visibleForms[index]?.originalIndex;
 
-                        setSectionsData((prev: any) =>
-                          prev.map((s: any, sIdx: number) =>
-                            sIdx !== sectionIndex
-                              ? s
-                              : updateSectionForm(s, (arr: any[]) =>
-                                arr.map((item, i) =>
-                                  i === originalIndex ? { ...item, [field]: value } : item,
+                          setSectionsData((prev: any) =>
+                            prev.map((s: any, sIdx: number) =>
+                              sIdx !== sectionIndex
+                                ? s
+                                : updateSectionForm(s, (arr: any[]) =>
+                                  arr.map((item, i) =>
+                                    i === originalIndex ? { ...item, [field]: value } : item,
+                                  ),
                                 ),
-                              ),
-                          ),
-                        );
-                      },
-                    )}
-                  </TableBody>
-                </Table>
+                            ),
+                          );
+                        },
+                      )}
+                    </TableBody>
+                  </Table>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      display: 'block',
+                      mt: 1,
+                      ml: 2,
+                      color: 'text.secondary',
+                      opacity: 0.7,
+                    }}
+                  >
+                    Note: {t('visitorPeriodValidation')}
+                  </Typography>
+                </>
               );
             } else if (sectionType === 'nda') {
               return (
@@ -629,47 +642,61 @@ const VisitorFormStep = ({
               });
 
               return (
-                <Table>
-                  <TableBody>
-                    {renderDetailRows(
-                      visibleVisitForm,
-                      (idx, fieldKey, value) => {
-                        setGroupedPages((prev) => {
-                          const next = { ...prev, single_page: [...prev.single_page] };
+                <>
+                  <Table>
+                    <TableBody>
+                      {renderDetailRows(
+                        visibleVisitForm,
+                        (idx, fieldKey, value) => {
+                          setGroupedPages((prev) => {
+                            const next = { ...prev, single_page: [...prev.single_page] };
 
-                          // Gunakan field yang benar setelah filtering
-                          const base = visibleVisitForm[idx];
-                          const found = next.single_page.findIndex((sf) => sameField(sf, base));
+                            // Gunakan field yang benar setelah filtering
+                            const base = visibleVisitForm[idx];
+                            const found = next.single_page.findIndex((sf) => sameField(sf, base));
 
-                          const resolvedForeign =
-                            base?.foreign_id ??
-                            section?.foreign_id ??
-                            base?.custom_field_id ??
-                            null;
+                            const resolvedForeign =
+                              base?.foreign_id ??
+                              section?.foreign_id ??
+                              base?.custom_field_id ??
+                              null;
 
-                          const payload = {
-                            ...(found >= 0 ? next.single_page[found] : base),
-                            foreign_id:
-                              found >= 0
-                                ? (next.single_page[found].foreign_id ?? resolvedForeign)
-                                : resolvedForeign,
-                            [fieldKey]: value,
-                          };
+                            const payload = {
+                              ...(found >= 0 ? next.single_page[found] : base),
+                              foreign_id:
+                                found >= 0
+                                  ? (next.single_page[found].foreign_id ?? resolvedForeign)
+                                  : resolvedForeign,
+                              [fieldKey]: value,
+                            };
 
-                          if (found >= 0) next.single_page[found] = payload;
-                          else next.single_page.push(payload);
+                            if (found >= 0) next.single_page[found] = payload;
+                            else next.single_page.push(payload);
 
-                          return next;
-                        });
-                      },
-                      undefined,
-                      false,
-                      {
-                        disabled: isAddTransaction,
-                      },
-                    )}
-                  </TableBody>
-                </Table>
+                            return next;
+                          });
+                        },
+                        undefined,
+                        false,
+                        {
+                          disabled: isAddTransaction,
+                        },
+                      )}
+                    </TableBody>
+                  </Table>
+                  <Typography
+                    variant="body2"
+                    sx={{
+                      display: 'block',
+                      mt: 1,
+                      ml: 2,
+                      color: 'text.secondary',
+                      opacity: 0.7,
+                    }}
+                  >
+                    Note: {t('visitorPeriodValidation')}
+                  </Typography>
+                </>
               );
             }
 

@@ -2841,6 +2841,27 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
     }
   };
 
+  const isValidVisitorPeriod = (start: string, end: string) => {
+    if (!start || !end) return false;
+
+    const startDate = dayjs(start);
+    const endDate = dayjs(end);
+
+    if (!startDate.isValid() || !endDate.isValid()) return false;
+
+    // End harus lebih besar dari Start
+    if (!endDate.isAfter(startDate)) return false;
+
+    // Jika tanggal berbeda, jam End harus lebih besar dari jam Start
+    if (!startDate.isSame(endDate, 'day')) {
+      const startTime = startDate.hour() * 60 + startDate.minute();
+      const endTime = endDate.hour() * 60 + endDate.minute();
+
+      if (endTime <= startTime) return false;
+    }
+
+    return true;
+  };
   const renderDetailRows = (
     details: FormVisitor[] | any,
     onChange: (index: number, field: keyof FormVisitor, value: any) => void,
@@ -3793,14 +3814,22 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
                 case 9: {
                   const remark = (item.remarks || '').toLowerCase();
 
-                  if (
-                    remark === 'visitor_period_start' &&
-                    filteredDetails[originalIndex + 1] &&
-                    (filteredDetails[originalIndex + 1].remarks || '').toLowerCase() ===
-                    'visitor_period_end'
-                  ) {
-                    const startItem = item;
-                    const endItem = filteredDetails[originalIndex + 1];
+                  // if (
+                  //   remark === 'visitor_period_start' &&
+                  //   filteredDetails[originalIndex + 1] &&
+                  //   (filteredDetails[originalIndex + 1].remarks || '').toLowerCase() ===
+                  //   'visitor_period_end'
+                  // ) {
+                  //   const startItem = item;
+                  //   const endItem = filteredDetails[originalIndex + 1];
+
+                  const startItem = item;
+
+                  const endItem = details.find(
+                    (d) => (d.remarks || '').toLowerCase() === 'visitor_period_end',
+                  );
+
+                  if (remark === 'visitor_period_start' && endItem) {
 
                     const startIndex = details.findIndex((d) => d.id === startItem.id);
                     const endIndex = details.findIndex((d) => d.id === endItem.id);
@@ -3854,6 +3883,24 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
                                 }
                                 ampm={false}
                                 minDate={dayjs()}
+                                // onChange={(newValue) => {
+                                //   if (newValue) {
+                                //     const utc = newValue.utc().format();
+
+                                //     onChange(startIndex, 'answer_datetime', utc);
+                                //     clearFieldError(startKey);
+
+                                //     if (
+                                //       endItem.answer_datetime &&
+                                //       dayjs(endItem.answer_datetime).isBefore(newValue)
+                                //     ) {
+                                //       onChange(endIndex, 'answer_datetime', '');
+                                //     }
+                                //   } else {
+                                //     onChange(startIndex, 'answer_datetime', '');
+                                //     clearFieldError(startKey);
+                                //   }
+                                // }}
                                 onChange={(newValue) => {
                                   if (newValue) {
                                     const utc = newValue.utc().format();
@@ -3861,15 +3908,22 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
                                     onChange(startIndex, 'answer_datetime', utc);
                                     clearFieldError(startKey);
 
-                                    if (
-                                      endItem.answer_datetime &&
-                                      dayjs(endItem.answer_datetime).isBefore(newValue)
-                                    ) {
-                                      onChange(endIndex, 'answer_datetime', '');
+                                    if (endItem.answer_datetime) {
+                                      const isValid = isValidVisitorPeriod(
+                                        utc,
+                                        endItem.answer_datetime
+                                      );
+
+                                      if (!isValid) {
+                                        onChange(endIndex, 'answer_datetime', '');
+                                        clearFieldError(endKey);
+                                      }
                                     }
                                   } else {
                                     onChange(startIndex, 'answer_datetime', '');
+                                    onChange(endIndex, 'answer_datetime', '');
                                     clearFieldError(startKey);
+                                    clearFieldError(endKey);
                                   }
                                 }}
                                 format="dddd, DD MMMM YYYY, HH:mm"
@@ -3957,23 +4011,86 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
                                   endItem.answer_datetime ? dayjs(endItem.answer_datetime) : null
                                 }
                                 ampm={false}
+                                // minDateTime={
+                                //   startItem.answer_datetime
+                                //     ? dayjs(startItem.answer_datetime)
+                                //     : dayjs()
+                                // }
+                                // onChange={(newValue) => {
+                                //   if (newValue) {
+                                //     const startDateTime = startItem.answer_datetime
+                                //       ? dayjs(startItem.answer_datetime)
+                                //       : dayjs();
+
+                                //     // Jangan izinkan End sebelum Start
+                                //     if (newValue.isBefore(startDateTime)) {
+                                //       return;
+                                //     }
+
+                                //     const utc = newValue.utc().format();
+
+                                //     onChange(endIndex, 'answer_datetime', utc);
+                                //     clearFieldError(endKey);
+                                //   } else {
+                                //     onChange(endIndex, 'answer_datetime', '');
+                                //     clearFieldError(endKey);
+                                //   }
+                                // }}
                                 minDateTime={
                                   startItem.answer_datetime
                                     ? dayjs(startItem.answer_datetime)
                                     : dayjs()
                                 }
-                                onChange={(newValue) => {
-                                  if (newValue) {
-                                    const startDateTime = startItem.answer_datetime
-                                      ? dayjs(startItem.answer_datetime)
-                                      : dayjs();
+                                shouldDisableTime={(value, view) => {
+                                  if (!startItem.answer_datetime || !value) return false;
 
-                                    // Jangan izinkan End sebelum Start
-                                    if (newValue.isBefore(startDateTime)) {
-                                      return;
+                                  const start = dayjs(startItem.answer_datetime);
+
+                                  // Jika tanggal End berbeda dari Start
+                                  if (!value.isSame(start, 'day')) {
+                                    const startHour = start.hour();
+                                    const startMinute = start.minute();
+
+                                    if (view === 'hours') {
+                                      return value.hour() < startHour;
                                     }
 
+                                    if (view === 'minutes') {
+                                      return (
+                                        value.hour() === startHour &&
+                                        value.minute() <= startMinute
+                                      );
+                                    }
+                                  }
+
+                                  // Jika tanggal sama, batasi jam dan menit agar End > Start
+                                  if (value.isSame(start, 'day')) {
+                                    if (view === 'hours') {
+                                      return value.hour() < start.hour();
+                                    }
+
+                                    if (view === 'minutes') {
+                                      return (
+                                        value.hour() === start.hour() &&
+                                        value.minute() <= start.minute()
+                                      );
+                                    }
+                                  }
+
+                                  return false;
+                                }}
+                                onChange={(newValue) => {
+                                  if (newValue) {
                                     const utc = newValue.utc().format();
+
+                                    if (
+                                      !isValidVisitorPeriod(
+                                        startItem.answer_datetime,
+                                        utc
+                                      )
+                                    ) {
+                                      return;
+                                    }
 
                                     onChange(endIndex, 'answer_datetime', utc);
                                     clearFieldError(endKey);

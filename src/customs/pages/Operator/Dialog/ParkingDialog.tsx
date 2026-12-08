@@ -43,7 +43,6 @@ dayjs.locale('id');
 interface ParkingDialogProps {
   open: boolean;
   onClose: () => void;
-  data: any[];
   container?: HTMLElement | null;
   visitorType?: any;
 }
@@ -51,7 +50,6 @@ interface ParkingDialogProps {
 const ParkingDialog: React.FC<ParkingDialogProps> = ({
   open,
   onClose,
-  data,
   container = undefined,
   visitorType,
 }) => {

@@ -56,6 +56,7 @@ import TodayScheduleCard, { ScheduleStatus } from './components/TodayScheduleCar
 import { useApproval } from 'src/hooks/Dashboard/useApproval';
 import {
   getCurrentlyVisiting,
+  getCurrentlyVisitingInvitation,
   getDashboardSchedule,
   getTodayVisitors,
 } from 'src/customs/api/Employee/Dashboard';
@@ -173,39 +174,41 @@ const DashboardEmployee = () => {
   const [approvalStatus, setApprovalStatus] = useState<string>('');
 
 
+  // const {
+  //   data: todayVisitorsRes,
+  //   isLoading: loadingTodayVisitors,
+  //   refetch: refetchTodayVisitors,
+  // } = useQuery({
+  //   queryKey: ['today-visitors'],
+
+  //   queryFn: () =>
+  //     getTodayVisitors({
+  //       today: 'true',
+  //       start: 0,
+  //       length: 5,
+  //       sortDir: 'desc',
+  //     }),
+  //   retry: false,
+  //   refetchOnWindowFocus: false,
+  // });
+
   const {
     data: todayVisitorsRes,
     isLoading: loadingTodayVisitors,
     refetch: refetchTodayVisitors,
   } = useQuery({
-    queryKey: ['today-visitors'],
+    queryKey: ['currently-visiting-invitation', startDate, endDate],
     queryFn: () =>
-      getTodayVisitors({
-        today: 'true',
+      getCurrentlyVisitingInvitation({
+        today: 'false',
+        startDate: formatLocalDate(startDate),
+        endDate: formatLocalDate(endDate),
         start: 0,
         length: 5,
-        sortDir: 'desc',
+        sort_dir: 'desc',
+        'invite': true,
       }),
-    retry: false,
-    refetchOnWindowFocus: false,
   });
-
-  // const {
-  //   data: currentlyVisitingRes,
-  //   isLoading: loadingCurrentlyVisiting,
-  //   refetch: refetchCurrentlyVisiting,
-  // } = useQuery({
-  //   queryKey: ['currently-visiting', startDate, endDate],
-  //   queryFn: () =>
-  //     getCurrentlyVisiting({
-  //       today: 'true',
-  //       // startDate: formatLocalDate(startDate),
-  //       // endDate: formatLocalDate(endDate),
-  //       start: 0,
-  //       length: 5,
-  //       sort_dir: 'desc',
-  //     }),
-  // });
 
   const invitationMonitoringData =
     todayVisitorsRes?.collection?.slice(0, 5).map((item: any) => ({
@@ -213,7 +216,45 @@ const DashboardEmployee = () => {
       name: item.visitor_name,
       email: item.visitor_email,
       visitor_period_start: item.visitor_period_start,
-      visitor_period_end: formatDateTime(item.visitor_period_end, item.extend_visitor_period),
+      visitor_period_end:
+        item.visitor_period_end === '9999-01-01T00:00:00'
+          ? '-'
+          : formatDateTime(item.visitor_period_end, item.extend_visitor_period),
+      host: item.host_name ?? '-',
+      site: item.site_place_name,
+      visitor_status: item.visitor_status,
+    })) ?? [];
+
+
+
+  const {
+    data: currentlyVisitingRes,
+    isLoading: loadingCurrentlyVisiting,
+    refetch: refetchCurrentlyVisiting,
+  } = useQuery({
+    queryKey: ['currently-visiting', startDate, endDate],
+    queryFn: () =>
+      getCurrentlyVisiting({
+        today: 'false',
+        startDate: formatLocalDate(startDate),
+        endDate: formatLocalDate(endDate),
+        start: 0,
+        length: 5,
+        sort_dir: 'desc',
+        'my-schedule': true,
+      }),
+  });
+
+  const scheduleData =
+    currentlyVisitingRes?.collection?.slice(0, 5).map((item: any) => ({
+      id: item.id,
+      name: item.visitor_name,
+      email: item.visitor_email,
+      visitor_period_start: item.visitor_period_start,
+      visitor_period_end:
+        item.visitor_period_end === '9999-01-01T00:00:00'
+          ? '-'
+          : formatDateTime(item.visitor_period_end, item.extend_visitor_period),
       host: item.host_name ?? '-',
       site: item.site_place_name,
       visitor_status: item.visitor_status,
@@ -653,30 +694,30 @@ const DashboardEmployee = () => {
     }
   };
 
-  const {
-    data: dashboardScheduleRes,
-    isLoading: loadingDashboardSchedule,
-    refetch: refetchDashboardSchedule,
-  } = useQuery({
-    queryKey: ['dashboard-schedule'],
-    queryFn: () =>
-      getDashboardSchedule({
-        today: true,
-      }),
-  });
-  const userTimezone = dayjs.tz.guess();
+  // const {
+  //   data: dashboardScheduleRes,
+  //   isLoading: loadingDashboardSchedule,
+  //   refetch: refetchDashboardSchedule,
+  // } = useQuery({
+  //   queryKey: ['dashboard-schedule'],
+  //   queryFn: () =>
+  //     getDashboardSchedule({
+  //       today: true,
+  //     }),
+  // });
+  // const userTimezone = dayjs.tz.guess();
 
-  const todaySchedules: any[] =
-    dashboardScheduleRes?.collection?.map((item: any) => ({
-      id: item.id,
-      time: dayjs.utc(item.visitor_period_start).tz(userTimezone).format('HH:mm'),
-      timeEnd: dayjs.utc(item.visitor_period_end).tz(userTimezone).format('HH:mm'),
-      visitorName: item.list_visitor?.[0]?.visitor_name ?? '-',
-      company: item.host_organization_name ?? '-',
-      agenda: item.agenda ?? '-',
-      location: item.site_location ?? '-',
-      status: mapScheduleStatus(item.transaction_status),
-    })) ?? [];
+  // const todaySchedules: any[] =
+  //   dashboardScheduleRes?.collection?.map((item: any) => ({
+  //     id: item.id,
+  //     time: dayjs.utc(item.visitor_period_start).tz(userTimezone).format('HH:mm'),
+  //     timeEnd: dayjs.utc(item.visitor_period_end).tz(userTimezone).format('HH:mm'),
+  //     visitorName: item.list_visitor?.[0]?.visitor_name ?? '-',
+  //     company: item.host_organization_name ?? '-',
+  //     agenda: item.agenda ?? '-',
+  //     location: item.site_location ?? '-',
+  //     status: mapScheduleStatus(item.transaction_status),
+  //   })) ?? [];
 
   return (
     <PageContainer title="Dashboard" description="This is Employee Dashboard">
@@ -802,26 +843,7 @@ const DashboardEmployee = () => {
           }}
         >
           <Grid size={{ xs: 12, lg: 6 }} sx={{ display: 'flex' }}>
-            {/* <DynamicTable
-              loading={loadingCurrentlyVisiting}
-              data={currentlyVisiting}
-              height={'100%'}
-              isHavePagination={false}
-              overflowX="auto"
-              isHaveChecked={false}
-              defaultRowsPerPage={5}
-              isHaveHeaderTitle
-              isNoActionTableHead
-              isHavePeriod={true}
-              // onView={(row: any) => handleView(row)}
-              titleHeader="Currently Visiting"
-              // isHaveAddEmpty={true}
-              // addDataText="Create Invitation"
-              isHaveViewAll={true}
-              onHaveViewAll={() => {
-                navigate('/employee/my-invitation');
-              }}
-            /> */}
+            {/* Mengambil daftar tamu/visitor yang diundang oleh pengguna ini (sebagai Host / PIC) */}
             <DynamicTable
               loading={loadingTodayVisitors}
               data={invitationMonitoringData}
@@ -846,10 +868,28 @@ const DashboardEmployee = () => {
           </Grid>
           {/* Today Schedule */}
           <Grid size={{ xs: 12, lg: 6 }} sx={{ display: 'flex' }}>
-            <TodayScheduleCard
+            {/* <TodayScheduleCard
               schedules={todaySchedules}
               onViewAll={() => {
                 navigate('/');
+              }}
+            /> */}
+            {/* Mengambil data di mana pengguna saat ini bertindak sebagai tamu/visitor */}
+            <DynamicTable
+              loading={loadingCurrentlyVisiting}
+              data={scheduleData}
+              height={'100%'}
+              isHavePagination={false}
+              overflowX="auto"
+              isHaveChecked={false}
+              defaultRowsPerPage={5}
+              isHaveHeaderTitle
+              isNoActionTableHead
+              isHavePeriod={true}
+              titleHeader="My Schedules"
+              isHaveViewAll={false}
+              onHaveViewAll={() => {
+                navigate('/employee/my-invitation');
               }}
             />
           </Grid>
