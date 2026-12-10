@@ -70,8 +70,6 @@ dayjs.extend(timezone);
 
 const DashboardEmployee = () => {
   const [openDialogInvitation, setOpenDialogInvitation] = useState(false);
-  const [invitationDetailVisitor, setInvitationDetailVisitor] = useState<any[]>([]);
-  const [submitting, setSubmitting] = useState(false);
   const [selectedInvitationId, setSelectedInvitationId] = useState<string | null>(null);
   const [openAlertInvitation, setOpenAlertInvitation] = useState(false);
   const [pendingInvitationCount, setPendingInvitationCount] = useState(0);
@@ -143,18 +141,6 @@ const DashboardEmployee = () => {
     setOpenAccess(false);
   };
 
-  // const {
-  //   data,
-  //   isLoading: isLoadingShareLink,
-  //   isFetching,
-  // } = useShareLinkPagination({
-  //   page,
-  //   rowsPerPage,
-  //   search: searchKeyword,
-  //   sortDir,
-  // });
-
-  // const shareLinkList = data?.collection ?? [];
   const debouncedKeyword = useDebounce(searchKeyword, 500);
 
   const [shareLinkDialogPage, setShareLinkDialogPage] = useState(0);
@@ -172,25 +158,6 @@ const DashboardEmployee = () => {
   const shareLinkDialogList = shareLinkDialogData?.collection ?? [];
   const totalFilteredRecords = shareLinkDialogData?.RecordsFiltered ?? 0;
   const [approvalStatus, setApprovalStatus] = useState<string>('');
-
-
-  // const {
-  //   data: todayVisitorsRes,
-  //   isLoading: loadingTodayVisitors,
-  //   refetch: refetchTodayVisitors,
-  // } = useQuery({
-  //   queryKey: ['today-visitors'],
-
-  //   queryFn: () =>
-  //     getTodayVisitors({
-  //       today: 'true',
-  //       start: 0,
-  //       length: 5,
-  //       sortDir: 'desc',
-  //     }),
-  //   retry: false,
-  //   refetchOnWindowFocus: false,
-  // });
 
   const {
     data: todayVisitorsRes,
@@ -226,19 +193,28 @@ const DashboardEmployee = () => {
     })) ?? [];
 
 
+  const userTimezone = dayjs.tz.guess();
+  const today = dayjs().tz(userTimezone);
+  const startDateUtc = today
+    .startOf('day')
+    .utc()
+    .toISOString();
+  const endDateUtc = today
+    .endOf('day')
+    .utc()
+    .toISOString();
 
   const {
     data: currentlyVisitingRes,
     isLoading: loadingCurrentlyVisiting,
     refetch: refetchCurrentlyVisiting,
   } = useQuery({
-    queryKey: ['currently-visiting', startDate, endDate],
+    queryKey: ['currently-visiting', startDateUtc, endDateUtc],
     queryFn: () =>
       getCurrentlyVisiting({
-        today: 'false',
-        startDate: formatLocalDate(startDate),
-        endDate: formatLocalDate(endDate),
-        start: 0,
+        today: 'true',
+        // startDate: startDateUtc,
+        // endDate: endDateUtc,
         length: 5,
         sort_dir: 'desc',
         'my-schedule': true,
@@ -249,14 +225,14 @@ const DashboardEmployee = () => {
     currentlyVisitingRes?.collection?.slice(0, 5).map((item: any) => ({
       id: item.id,
       name: item.visitor_name,
-      email: item.visitor_email,
+      // email: item.visitor_email,
       visitor_period_start: item.visitor_period_start,
       visitor_period_end:
         item.visitor_period_end === '9999-01-01T00:00:00'
           ? '-'
           : formatDateTime(item.visitor_period_end, item.extend_visitor_period),
-      host: item.host_name ?? '-',
-      site: item.site_place_name,
+      // host: item.host_name ?? '-',
+      location: item.site_place_name,
       visitor_status: item.visitor_status,
     })) ?? [];
 
@@ -277,22 +253,23 @@ const DashboardEmployee = () => {
     approvalRes?.collection?.map(
       ({
         entity_id,
-        visitor_type_name,
+        // visitor_type_name,
+        agenda,
         // agenda,
         host_name,
-        approval_actor_status,
         // approval_workflow_type,
         approval_status,
         visitor_period_start,
         visitor_period_end,
         extend_visitor_period,
+        approval_actor_status,
         ticket_id,
       }: any) => ({
         id: entity_id,
-        visitor_type_name,
+        // visitor_type_name,
         // agenda,
-        host_name,
-        approval_actor_status,
+        agenda,
+        host: host_name,
         // approval_workflow_type,
         approval_status,
         visitor_period_start,
@@ -300,22 +277,12 @@ const DashboardEmployee = () => {
           visitor_period_end === '9999-01-01T00:00:00'
             ? '-'
             : formatDateTime(visitor_period_end, extend_visitor_period),
+        approval_actor_status,
         ticket_id,
       }),
     ) || [];
 
 
-  // const currentlyVisiting =
-  //   currentlyVisitingRes?.collection?.slice(0, 5).map((item: any) => ({
-  //     id: item.id,
-  //     name: item.visitor_name,
-  //     email: item.visitor_email,
-  //     visitor_period_start: item.visitor_period_start,
-  //     visitor_period_end: formatDateTime(item.visitor_period_end,item.extend_visitor_period),
-  //     host: item.host_name ?? '-',
-  //     site: item.site_place_name,
-  //     visitor_status: item.visitor_status,
-  //   })) ?? [];
 
   const handleView = (row: any) => {
     setSelectedInvitationId(row.id);
@@ -337,7 +304,7 @@ const DashboardEmployee = () => {
       });
       const res = await handleActionApproval(id, 'Approve');
 
-      showSwal('success', response?.msg || 'Approve meeting host successfully.');
+      showSwal('success', response?.msg || 'Successfully approve meeting host.');
       setSelectedRows([]);
     } catch (error: any) {
       showSwal('error', error?.response?.data?.msg || 'Failed approve meeting host.');
@@ -378,6 +345,9 @@ const DashboardEmployee = () => {
       if (action === 'Reject') await rejectMutation.mutateAsync(id);
       setSummaryRefreshKey((prev) => prev + 1);
       showSwal('success', `Successfully ${action === 'Approve' ? 'approved' : 'reject'} approval.`);
+
+      setSelectedRows([]);
+      setTriggerCheckAll(false);
       setOpenDialog(false);
     } catch (error: any) {
       showSwal('error', error.response.data.msg || 'Failed action approval.');
@@ -553,18 +523,23 @@ const DashboardEmployee = () => {
     }
   };
 
-  const visitorTableData = groupVisitors.map((item: any) => ({
-    id: item.id,
-    agenda: item.agenda,
-    site_name: item.site_place_name,
-    name: item.visitor_name,
-    organization_name: item.visitor_organization_name,
-    identity_id: item.visitor_identity_id,
-    visitor_phone: item.visitor_phone,
-    email: item.visitor_email,
-    visitor_period_start: formatDateTime(item.visitor_period_start),
-    visitor_period_end: formatDateTime(item.visitor_period_end),
-  }));
+  const visitorTableData = groupVisitors
+    .filter((item: any) => item.is_host === false)
+    .map((item: any) => ({
+      id: item.id,
+      agenda: item.agenda,
+      site_name: item.site_place_name,
+      name: item.visitor_name,
+      organization_name: item.visitor_organization_name,
+      identity_id: item.visitor_identity_id,
+      visitor_phone: item.visitor_phone,
+      email: item.visitor_email,
+      visitor_period_start: formatDateTime(item.visitor_period_start),
+      visitor_period_end: formatDateTime(
+        item.visitor_period_end,
+        item.extend_visitor_period
+      ),
+    }));
 
   const getExpireText = () => {
     if (!expiredAt) return '';
@@ -651,16 +626,16 @@ const DashboardEmployee = () => {
 
   const CardItems = [
     {
-      title: 'Pending Approval',
+      title: t("pendingApproval"),
       key: 'pending',
-      description: 'requests waiting for your approval',
+      // description: 'requests waiting for your approval',
       icon: <IconHourglass size={30} />,
       path: '/employee/approval',
     },
     {
       title: 'Active Visitors',
       key: 'active',
-      description: 'visitors currently active',
+      // description: 'visitors currently active',
       icon: <IconUsers size={30} />,
     },
   ];
@@ -693,31 +668,6 @@ const DashboardEmployee = () => {
         return 'Upcoming';
     }
   };
-
-  // const {
-  //   data: dashboardScheduleRes,
-  //   isLoading: loadingDashboardSchedule,
-  //   refetch: refetchDashboardSchedule,
-  // } = useQuery({
-  //   queryKey: ['dashboard-schedule'],
-  //   queryFn: () =>
-  //     getDashboardSchedule({
-  //       today: true,
-  //     }),
-  // });
-  // const userTimezone = dayjs.tz.guess();
-
-  // const todaySchedules: any[] =
-  //   dashboardScheduleRes?.collection?.map((item: any) => ({
-  //     id: item.id,
-  //     time: dayjs.utc(item.visitor_period_start).tz(userTimezone).format('HH:mm'),
-  //     timeEnd: dayjs.utc(item.visitor_period_end).tz(userTimezone).format('HH:mm'),
-  //     visitorName: item.list_visitor?.[0]?.visitor_name ?? '-',
-  //     company: item.host_organization_name ?? '-',
-  //     agenda: item.agenda ?? '-',
-  //     location: item.site_location ?? '-',
-  //     status: mapScheduleStatus(item.transaction_status),
-  //   })) ?? [];
 
   return (
     <PageContainer title="Dashboard" description="This is Employee Dashboard">
@@ -771,7 +721,7 @@ const DashboardEmployee = () => {
               overflowX="auto"
               data={approvalData}
               isNoActionTableHead
-              isHaveChecked={true}
+              isHaveChecked={false}
               isHaveAction={true}
               isHaveViewAll={true}
               isHaveFilterData={false}
@@ -804,7 +754,7 @@ const DashboardEmployee = () => {
               }}
               isActionVisitor={false}
               isHaveHeaderTitle
-              titleHeader="Pending Approval"
+              titleHeader={t("pendingApproval")}
               isHaveApproval={true}
               onAccept={(row: any) => handleOpenApprovalDialog(row)}
               onDenied={(row: any) => handleActionApproval(row.ticket_id, 'Reject')}
@@ -855,7 +805,7 @@ const DashboardEmployee = () => {
               isNoActionTableHead
               isHavePeriod={true}
               onView={(row: any) => handleView(row)}
-              titleHeader="Invitation Monitoring"
+              titleHeader={t("invitationMonitoring")}
               defaultRowsPerPage={5}
               isHaveAddEmpty={true}
               addDataText="Create Invitation"
@@ -886,7 +836,7 @@ const DashboardEmployee = () => {
               isHaveHeaderTitle
               isNoActionTableHead
               isHavePeriod={true}
-              titleHeader="My Schedules"
+              titleHeader={t("mySchedulesToday")}
               isHaveViewAll={false}
               onHaveViewAll={() => {
                 navigate('/employee/my-invitation');

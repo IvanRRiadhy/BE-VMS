@@ -142,7 +142,7 @@ const Content = () => {
         <Box>
           <Grid container spacing={3} alignItems="center" justifyContent="space-between" mb={1}>
             <Grid
-              size={{ xs: 12, lg: 6 }}
+              size={{ xs: 12, sm: 6 }}
               display="flex"
               justifyContent=""
               alignItems="center"
@@ -157,7 +157,7 @@ const Content = () => {
               </Box>
             </Grid>
             <Grid
-              size={{ xs: 12, lg: 6 }}
+              size={{ xs: 12, sm: 6 }}
               display="flex"
               justifyContent="flex-end"
               alignItems="center"

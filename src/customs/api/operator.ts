@@ -363,7 +363,7 @@ export const createOperatorBlacklist = async (data: any): Promise<any> => {
 };
 
 export const getUpComingVisitors = async (params?: {
-  today?: string;
+  today?: boolean;
   visitor_type?: string;
   all_visitor_type?: string;
   start?: number;
@@ -376,6 +376,7 @@ export const getUpComingVisitors = async (params?: {
   showHost?: boolean;
   startDate?: string;
   endDate?: string;
+  tz?: string;
 }): Promise<any> => {
   const response = await axiosInstance.get('/operator-invitation/upcoming-visitor', {
     headers: {
@@ -404,6 +405,9 @@ export const getUpComingVisitors = async (params?: {
       }),
       ...(params?.showHost !== undefined && {
         'show-host': params.showHost,
+      }),
+      ...(params?.tz && {
+        tz: params.tz,
       }),
     },
   });

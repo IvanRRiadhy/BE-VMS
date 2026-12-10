@@ -277,27 +277,12 @@ const Content = () => {
 
   const cards = [
     {
-      title: 'Total Transaction',
+      title: 'Total ' + t("invitation"),
       icon: IconUsers,
       subTitle: `${totalFilteredRecords}`,
       subTitleSetting: 10,
       color: 'none',
     },
-
-    // {
-    //   title: 'Check In',
-    //   icon: IconLogin,
-    //   subTitle: `0`,
-    //   subTitleSetting: 10,
-    //   color: 'none',
-    // },
-    // {
-    //   title: 'Check Out',
-    //   icon: IconLogout,
-    //   subTitle: `0`,
-    //   subTitleSetting: 10,
-    //   color: 'none',
-    // },
     // {
     //   title: 'Scan QR ' + t('navigation.visitor'),
     //   icon: IconQrcode,
@@ -308,19 +293,19 @@ const Content = () => {
     ...(!isOperatorAdmin
       ? [
         {
-          title: t('add') + ' Invitation',
+          title: t('add') + " " + t("invitation"),
           icon: IconUserPlus,
           subTitle: iconAdd,
           subTitleSetting: 'image',
           color: 'none',
         },
-        {
-          title: t('shareLink'),
-          icon: IconLink,
-          subTitle: iconAdd,
-          subTitleSetting: 'image',
-          color: 'none',
-        },
+        // {
+        //   title: t('shareLink'),
+        //   icon: IconLink,
+        //   subTitle: iconAdd,
+        //   subTitleSetting: 'image',
+        //   color: 'none',
+        // },
         // {
         //   title: t('add') + ' Pre Registration',
         //   icon: IconUserPlus,
@@ -677,7 +662,7 @@ const Content = () => {
       itemDataCustomNavListing={AdminNavListingData}
       itemDataCustomSidebarItems={AdminCustomSidebarItemsData}
     >
-      <Container title="Transaction Visitor" description="this is transaction visitor page">
+      <Container title={t("transction_visitor")} description="this is transaction visitor page">
         <Box>
           <Grid container spacing={2}>
             <Grid size={{ xs: 12, lg: 12 }}>

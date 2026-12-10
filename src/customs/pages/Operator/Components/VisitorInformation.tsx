@@ -352,12 +352,12 @@ const VisitorInformation = ({
                   value={invitationCode[0]?.invitation_code}
                 /> */}   <InfoRow
                   icon={<IconCreditCard size={18} />}
-                  label="Identity Type"
+                  label="ID Type"
                   value={invitationCode[0]?.identity_type_name}
                 />
                 <InfoRow
                   icon={<IconCreditCard size={18} />}
-                  label="Identity ID"
+                  label="ID Number"
                   value={invitationCode[0]?.visitor_identity_id}
                 />
 

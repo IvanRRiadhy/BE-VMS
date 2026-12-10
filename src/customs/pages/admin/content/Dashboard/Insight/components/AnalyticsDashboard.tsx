@@ -1,6 +1,4 @@
-// components/analytics/AnalyticsDashboard.tsx
-
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import {
   Box,
@@ -48,7 +46,7 @@ import timezone from 'dayjs/plugin/timezone';
 import { useQuery } from '@tanstack/react-query';
 import { exportDashboardInsight, getInsightSummary } from 'src/customs/api/Admin/Dashboard/insight';
 import { useTranslation } from 'react-i18next';
-import { IconCalendar, IconChevronDown, IconDownload } from '@tabler/icons-react';
+import { IconCalendar, IconChevronDown, IconDownload, IconParking } from '@tabler/icons-react';
 import Calendar from 'src/customs/components/calendar/Calendar';
 import { setDateRange } from 'src/store/apps/Daterange/dateRangeSlice';
 import { useDispatch } from 'react-redux';
@@ -79,7 +77,7 @@ const AnalyticsDashboard = () => {
   const { data, isLoading, isFetching, isError } = useQuery({
     queryKey: ['insight-summary', startDate, endDate, userTimezone],
     enabled: Boolean(startDate && endDate),
-    queryFn: () => getInsightSummary(startDateUtc, endDateUtc, true),
+    queryFn: () => getInsightSummary(startDateUtc, endDateUtc, true, false, userTimezone),
   });
 
   const analytics = data?.collection;
@@ -113,13 +111,6 @@ const AnalyticsDashboard = () => {
       color: '#2878e5',
     },
     {
-      title: t('insight.uniqueVisitors'),
-      value: formatNumber(kpis?.unique_visitors),
-      change: formatGrowth(kpis?.unique_visitors_growth_percentage),
-      icon: <TrendingUp />,
-      color: '#2878e5',
-    },
-    {
       title: t('insight.vehicles'),
       value: formatNumber(kpis?.visits_with_vehicle),
       change: formatGrowth(kpis?.visits_with_vehicle_growth_percentage),
@@ -130,7 +121,7 @@ const AnalyticsDashboard = () => {
       title: t('insight.needParking'),
       value: formatNumber(kpis?.need_parking),
       change: formatGrowth(kpis?.need_parking_growth_percentage),
-      icon: <DirectionsCar />,
+      icon: <IconParking />,
       color: '#2878e5',
     },
     {
@@ -139,13 +130,6 @@ const AnalyticsDashboard = () => {
       change: formatGrowth(kpis?.need_extend_growth_percentage),
       icon: <AccessTime />,
       color: '#2878e5',
-    },
-    {
-      title: t('insight.triggeredAlarm'),
-      value: formatNumber(kpis?.triggered_alarm),
-      change: formatGrowth(kpis?.triggered_alarm_growth_percentage),
-      icon: <WarningAmber />,
-      color: 'red',
     },
   ];
 
@@ -208,6 +192,14 @@ const AnalyticsDashboard = () => {
 
   // GROWTH SUMMARY
   const growthSummary = analytics?.growth_summary ?? [];
+  const monthlyNameMap: Record<string, string> = {
+    'Total Kunjungan': t('insight.totalVisits'),
+    Kendaraan: t('insight.vehicles'),
+    'Butuh Parkir': t('insight.needParking'),
+    'Kena Alarm': t('insight.alarmAndRisk'),
+    Extend: t('insight.needExtend'),
+    'Auto Checkout': 'Auto Checkout',
+  };
   const growthIconMap: Record<string, React.ReactNode> = {
     'Total Kunjungan': <Groups />,
     Kendaraan: <DirectionsCar />,
@@ -227,11 +219,10 @@ const AnalyticsDashboard = () => {
   const growthHighlight = analytics?.total_growth_highlight ?? 0;
 
   const open = Boolean(anchorEl);
-  const monthlyTrend = {
-    months: monthly?.months ?? [],
-    series: monthly?.series ?? [],
-  };
+  // const [selectedMonthly, setSelectedMonthly] = useState<string[]>([]);
+  const [selectedMonthly, setSelectedMonthly] = useState<string[] | null>(null);
 
+  const monthlyTrend = analytics?.monthly_growth_trend;
   const monthlyColors: Record<string, string> = {
     'Total Kunjungan': '#2583ed',
     Kendaraan: '#42ad55',
@@ -239,12 +230,40 @@ const AnalyticsDashboard = () => {
     'Kena Alarm': '#df3c45',
     Extend: '#a45be5',
   };
+  const monthlyLegend =
+    monthlyTrend?.series?.map((item: any) => ({
+      label: item.name,
+      displayName: monthlyNameMap[item.name] ?? item.name,
+      value: item.data.reduce(
+        (total: number, value: number) => total + value,
+        0,
+      ),
+      color: monthlyColors[item.name] ?? '#64748b',
+    })) || [];
 
-  const monthlyLegend = monthlyTrend.series.map((item: any) => ({
-    label: item.name,
-    color: monthlyColors[item.name] ?? '#64748b',
-    value: item.data[item.data.length - 1] ?? 0,
-  }));
+
+  const handleMonthlyLegendClick = (label: string) => {
+    setSelectedMonthly((prev) => {
+      // Klik pertama: tampilkan kategori yang dipilih saja
+      if (prev === null) {
+        return [label];
+      }
+
+      // Kalau sudah dipilih, jangan dihilangkan
+      if (prev.includes(label)) {
+        return prev;
+      }
+
+      // Tambahkan kategori baru
+      return [...prev, label];
+    });
+  };
+
+  // const monthlyLegend = monthlyTrend.series.map((item: any) => ({
+  //   label: item.name,
+  //   color: monthlyColors[item.name] ?? '#64748b',
+  //   value: item.data[item.data.length - 1] ?? 0,
+  // }));
 
   const [loadingExport, setLoadingExport] = useState(false);
   const insightRef = useRef<HTMLDivElement>(null);
@@ -352,6 +371,8 @@ const AnalyticsDashboard = () => {
       handleCloseExport();
     }
   };
+
+
 
   return (
     <Box
@@ -491,16 +512,16 @@ const AnalyticsDashboard = () => {
         {/* KPI CARDS */}
         <Grid container spacing={1.5} sx={{ mb: 1.5 }}>
           {isLoading
-            ? Array.from({ length: 6 }).map((_, index) => (
-                <Grid key={index} size={{ xs: 6, sm: 4, lg: 2 }}>
-                  <Skeleton variant="rounded" height={120} animation="wave" />
-                </Grid>
-              ))
+            ? Array.from({ length: 4 }).map((_, index) => (
+              <Grid key={index} size={{ xs: 6, sm: 4, lg: 3 }}>
+                <Skeleton variant="rounded" height={120} animation="wave" />
+              </Grid>
+            ))
             : summaryStats.map((item) => (
-                <Grid key={item.title} size={{ xs: 6, sm: 4, lg: 2 }}>
-                  <StatCard item={item as any} />
-                </Grid>
-              ))}
+              <Grid key={item.title} size={{ xs: 6, sm: 6, lg: 3 }}>
+                <StatCard item={item as any} />
+              </Grid>
+            ))}
         </Grid>
 
         {/* ANALISA KUNJUNGAN */}
@@ -564,33 +585,33 @@ const AnalyticsDashboard = () => {
                 <Grid container spacing={1.5}>
                   {/* Pindahkan konten VEHICLE kamu yang sekarang ke sini */}
                   <Grid size={5}>
-                    <Typography fontSize={11.5}>Total Kendaraan</Typography>
+                    <Typography fontSize={11.5}>Total {t("parking.vehicle")}</Typography>
                     <Typography fontSize={23} fontWeight={800}>
                       {formatNumber(vehicle?.total_vehicle)}
                     </Typography>
-                    <Typography
+                    {/* <Typography
                       color={(vehicle?.vehicle_growth_percentage ?? 0) >= 0 ? '#168344' : '#df3c45'}
                       fontSize={11}
                       fontWeight={700}
                     >
                       {formatGrowth(vehicle?.vehicle_growth_percentage)}
-                    </Typography>
+                    </Typography> */}
 
-                    <Box mt={1.5}>
-                      <Typography fontSize={11.5}>Butuh Parkir</Typography>
+                    <Box my={1.5}>
+                      <Typography fontSize={11.5}>{t("insight.needParking")}</Typography>
                       <Typography fontSize={22} fontWeight={800}>
                         {formatNumber(vehicle?.need_parking_count)}
                       </Typography>
-                      <Typography fontSize={10.5} color="text.secondary">
-                        ({formatPercentage(vehicle?.need_parking_percentage_of_vehicle)} dari
-                        kendaraan)
-                      </Typography>
+                      {/* <Typography fontSize={10.5} color="text.secondary">
+                          ({formatPercentage(vehicle?.need_parking_percentage_of_vehicle)} dari
+                          kendaraan)
+                        </Typography> */}
                     </Box>
                   </Grid>
 
                   <Grid size={7} sx={{ borderLeft: '1px solid #e1e6ef', pl: 1.5 }}>
                     <Typography fontSize={11.5} fontWeight={700} mb={1}>
-                      Tipe Kendaraan ({formatNumber(vehicle?.total_vehicle)})
+                      {t("parking.vehicleType")} ({formatNumber(vehicle?.total_vehicle)})
                     </Typography>
                     <VehicleList data={vehicleData} />
                   </Grid>
@@ -623,28 +644,15 @@ const AnalyticsDashboard = () => {
               ) : (
                 <Grid container spacing={1.5}>
                   <Grid size={5}>
-                    <Typography fontSize={11.5}>Total Kena Alarm</Typography>
+                    <Typography fontSize={11.5}>Total Alarm</Typography>
                     <Typography fontSize={23} fontWeight={800}>
                       {formatNumber(alarm?.total_triggered_alarm)}
                     </Typography>
-                    <Typography fontSize={10.5} color="text.secondary">
-                      ({formatPercentage(alarm?.alarm_percentage_of_visits)} dari kunjungan)
-                    </Typography>
-
-                    <Box sx={{ mt: 1.5, p: 1, bgcolor: '#fff0f0', borderRadius: 1.5 }}>
-                      <Typography fontSize={11}>Total Risk Score</Typography>
-                      <Typography fontSize={23} fontWeight={850} color="#d7353e">
-                        {formatNumber(alarm?.total_risk_score)}
-                      </Typography>
-                      <Typography fontSize={10} color="text.secondary">
-                        {alarm?.risk_category || '-'}
-                      </Typography>
-                    </Box>
                   </Grid>
 
                   <Grid size={7} sx={{ borderLeft: '1px solid #e1e6ef', pl: 1.5 }}>
                     <Typography fontSize={11.5} fontWeight={700} mb={0.5}>
-                      Jenis Alarm (Top 5)
+                      {t("typeAlarm")}
                     </Typography>
                     <AlarmList data={alarmData} />
                   </Grid>
@@ -674,39 +682,17 @@ const AnalyticsDashboard = () => {
                 </Grid>
               ) : (
                 <Grid container spacing={1}>
-                  <Grid size={4}>
+                  <Grid size={4} sx={{ px: 1 }}>
                     <Typography fontSize={11.5}>Total Extend</Typography>
                     <Typography fontSize={23} fontWeight={800}>
                       {formatNumber(extend?.total_extend)}
                     </Typography>
-                    <Typography fontSize={10.5} color="text.secondary">
-                      ({formatPercentage(extend?.extend_percentage_of_visits)} dari kunjungan)
-                    </Typography>
 
-                    <Box mt={2}>
-                      <Typography
-                        fontSize={11}
-                        color={
-                          (extend?.extend_growth_percentage ?? 0) > 0
-                            ? 'success.main'
-                            : (extend?.extend_growth_percentage ?? 0) < 0
-                              ? 'error.main'
-                              : 'text.secondary'
-                        }
-                        fontWeight={700}
-                      >
-                        {formatGrowth(extend?.extend_growth_percentage)}
-                      </Typography>
-                      <Typography fontSize={10.5} color="text.secondary">
-                        vs. periode sebelumnya
-                      </Typography>
-                    </Box>
+
                   </Grid>
 
                   <Grid size={8} sx={{ borderLeft: '1px solid #e1e6ef', pl: 1 }}>
-                    <Typography fontSize={11.5} fontWeight={700}>
-                      Tren Extend (Harian)
-                    </Typography>
+
                     <ExtendTrendChart
                       labels={extendTrendData.labels}
                       series={extendTrendData.series}
@@ -720,7 +706,7 @@ const AnalyticsDashboard = () => {
 
         {/* MONTHLY GROWTH */}
         <Grid container spacing={1.5}>
-          <Grid size={{ xs: 12, xl: 7 }}>
+          {/* <Grid size={{ xs: 12, xl: 12 }}>
             <AnalyticsPanel title={t('insight.monthlyVisitorGrowth')} icon={<TrendingUp />}>
               {isLoading ? (
                 <Grid container spacing={1}>
@@ -774,9 +760,95 @@ const AnalyticsDashboard = () => {
                 </Grid>
               )}
             </AnalyticsPanel>
+          </Grid> */}
+          <Grid size={{ xs: 12, xl: 12 }}>
+            <AnalyticsPanel
+              title={t('insight.monthlyVisitorGrowth')}
+              icon={<TrendingUp />}
+            >
+              {isLoading ? (
+                <Grid container spacing={1}>
+                  <Grid size={{ xs: 12, md: 8 }}>
+                    <Skeleton variant="rounded" height={260} animation="wave" />
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 4 }}>
+                    <Stack spacing={1.5}>
+                      {Array.from({ length: 6 }).map((_, index) => (
+                        <Stack
+                          key={index}
+                          direction="row"
+                          alignItems="center"
+                          spacing={1}
+                        >
+                          <Skeleton variant="circular" width={9} height={9} />
+                          <Skeleton variant="text" sx={{ flex: 1 }} />
+                          <Skeleton variant="text" width={35} />
+                        </Stack>
+                      ))}
+                    </Stack>
+                  </Grid>
+                </Grid>
+              ) : (
+                <Grid container spacing={1} alignItems="center">
+                  <Grid size={{ xs: 12, md: 8 }}>
+                    <MonthlyTrendChart
+                      data={monthlyTrend}
+                      selectedSeries={selectedMonthly}
+                    />
+                  </Grid>
+
+                  <Grid size={{ xs: 12, md: 4 }}>
+                    <Stack spacing={1.2}>
+                      {monthlyLegend.map((item: any) => {
+                        const isActive =
+                          selectedMonthly === null ||
+                          selectedMonthly.includes(item.label);
+
+                        return (
+                          <Stack
+                            key={item.label}
+                            direction="row"
+                            alignItems="center"
+                            spacing={0.7}
+                            onClick={() => handleMonthlyLegendClick(item.label)}
+                            sx={{
+                              cursor: 'pointer',
+                              opacity: isActive ? 1 : 0.4,
+                              transition: 'all 0.2s ease',
+                              '&:hover': {
+                                opacity: 1,
+                              },
+                            }}
+                          >
+                            <Box
+                              sx={{
+                                width: 9,
+                                height: 9,
+                                borderRadius: '50%',
+                                bgcolor: item.color,
+                                flexShrink: 0,
+                              }}
+                            />
+
+                            <Typography fontSize={10.5} flex={1}>
+                              {item.displayName}
+                            </Typography>
+
+                            <Typography fontSize={10.5} fontWeight={700}>
+                              {formatNumber(item.value)}
+                            </Typography>
+                          </Stack>
+                        );
+                      })}
+                    </Stack>
+                  </Grid>
+                </Grid>
+              )}
+            </AnalyticsPanel>
           </Grid>
 
-          <Grid size={{ xs: 12, xl: 5 }}>
+          {/* <Grid size={{ xs: 12, xl: 5 }}>
             <AnalyticsPanel title={t('insight.visitorGrowthSummary')} icon={<TrendingUp />}>
               {isLoading ? (
                 <Grid container spacing={1.5}>
@@ -805,7 +877,7 @@ const AnalyticsDashboard = () => {
                 </Grid>
               )}
             </AnalyticsPanel>
-          </Grid>
+          </Grid> */}
         </Grid>
       </Box>
       <GlobalBackdropLoading open={loadingExport} />

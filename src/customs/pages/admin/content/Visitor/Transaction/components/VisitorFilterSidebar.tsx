@@ -30,6 +30,7 @@ import { useProfile } from 'src/hooks/Profile/useProfile';
 import { useVisitorTypePagination } from 'src/hooks/VisitorType/useVisitorTypePagination';
 import { getSummaryCount, getSummaryCountVisitor } from 'src/customs/api/Admin/Dashboard';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
@@ -210,9 +211,10 @@ const VisitorFilterSidebar = ({
   });
 
   const summary = summaryResponse?.collection;
+  const { t } = useTranslation();
   const quickFilters = [
     {
-      label: 'All Transactions',
+      label: 'Total ' + t("invitation"),
       count: totalFilteredRecords, // Tunggu field total_transactions dari API
       key: 'all',
     },
@@ -335,15 +337,15 @@ const VisitorFilterSidebar = ({
       {/* Quick Filters */}
       <Box sx={{ mb: 2 }}>
         <Typography fontSize={14} fontWeight={700} mb={1}>
-          Transaction Overview
+          {t('invitationOverview')}
         </Typography>
 
         {quickFilters.map((item, index) => (
           <Box
             key={item.key}
-            onClick={() => {
-              console.log('Selected quick filter:', item.key);
-            }}
+            // onClick={() => {
+            //   console.log('Selected quick filter:', item.key);
+            // }}
             sx={{
               display: 'flex',
               alignItems: 'center',
@@ -380,7 +382,7 @@ const VisitorFilterSidebar = ({
           <TextField
             fullWidth
             size="small"
-            placeholder="Search Satker..."
+            placeholder={t("search") + " Satker"}
             value={searchEmployee}
             sx={{ mb: 1 }}
             onChange={(e) => setSearchEmployee(e.target.value)}
@@ -457,7 +459,7 @@ const VisitorFilterSidebar = ({
         <TextField
           fullWidth
           size="small"
-          placeholder="Search visitor type..."
+          placeholder={t("search") + " Visitor Type"}
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);

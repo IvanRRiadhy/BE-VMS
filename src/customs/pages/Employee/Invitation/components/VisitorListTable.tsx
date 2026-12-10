@@ -306,14 +306,14 @@ export default function VisitorListTable({
               <TableCell component="th" scope="row" sx={{ fontSize: '14px' }}>
                 Phone
               </TableCell>
-              <TableCell component="th" scope="row" sx={{ fontSize: '14px' }}>
+              {/* <TableCell component="th" scope="row" sx={{ fontSize: '14px' }}>
                 Identity Id
-              </TableCell>
+              </TableCell> */}
               <TableCell component="th" scope="row" sx={{ fontSize: '14px' }}>
                 Organization
               </TableCell>
               <TableCell component="th" scope="row" sx={{ fontSize: '14px' }}>
-                Host
+                Location
               </TableCell>
               {/* <TableCell component="th" scope="row" sx={{ fontSize: '14px' }}>
                 Visit Start

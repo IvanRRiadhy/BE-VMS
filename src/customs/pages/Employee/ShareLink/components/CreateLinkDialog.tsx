@@ -567,7 +567,7 @@ const CreateLinkDialog = ({ open, onClose, onSendEmail, onCreateLink, loading }:
             </Typography>
           </Grid>
         </Grid>
-        <Grid size={{ xs: 12, md: 6 }}>
+        {/* <Grid size={{ xs: 12, md: 6 }}>
           <FormControlLabel
             control={
               // <Switch
@@ -601,7 +601,7 @@ const CreateLinkDialog = ({ open, onClose, onSendEmail, onCreateLink, loading }:
           <Typography variant="caption" sx={{ opacity: 0.7 }}>
             {t('singleUseLinkDescription')}
           </Typography>
-        </Grid>
+        </Grid> */}
       </DialogContent>
 
       <DialogActions>

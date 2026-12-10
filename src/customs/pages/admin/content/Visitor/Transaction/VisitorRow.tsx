@@ -272,7 +272,7 @@ function VisitorRow({
 
         <TableCell sx={{ fontSize: '13px' }}>{visitor.visitor_email}</TableCell>
         <TableCell sx={{ fontSize: '13px' }}>{visitor.visitor_phone}</TableCell>
-        <TableCell sx={{ fontSize: '13px' }}>{visitor.visitor_identity_id}</TableCell>
+        {/* <TableCell sx={{ fontSize: '13px' }}>{visitor.visitor_identity_id}</TableCell> */}
         <TableCell sx={{ fontSize: '13px' }}>{visitor.visitor_organization_name}</TableCell>
         {/* <TableCell sx={{ fontSize: '13px' }}>
           {`${formatDateTime(visitor.visitor_period_start)} `}
@@ -342,7 +342,7 @@ function VisitorRow({
                 <IconEye size={20} />
                 Detail
               </MenuItem>
-              {isHost && (
+              {!isAdmin && isHost && (
                 <MenuItem
                   onClick={() => {
                     handleMenuClose();

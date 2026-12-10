@@ -5,12 +5,16 @@ export const getInsightSummary = async (
   start_date: string,
   end_date: string,
   include_details: boolean,
+  show_host: boolean = false,
+  tz?: string,
 ): Promise<any> => {
   try {
     const params = {
       'start-date': start_date,
       'end-date': end_date,
       'include-details': include_details,
+      'show-host': show_host,
+      tz: tz,
     };
     const response = await axiosInstance.get('/dashboard/analytics', {
       params,
@@ -60,12 +64,16 @@ export const getInsightSummaryEmployee = async (
   start_date: string,
   end_date: string,
   include_details: boolean,
+  show_host: boolean = false,
+  tz?: string,
 ): Promise<any> => {
   try {
     const params = {
       'start-date': start_date,
       'end-date': end_date,
       'include-details': include_details,
+      'show-host': show_host,
+      tz: tz,
     };
     const response = await axiosInstance.get('/dashboard-visitor/analytics', {
       params,

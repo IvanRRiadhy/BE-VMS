@@ -317,12 +317,12 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
                 answer_text: visitor?.visitor_organization_name,
               };
 
-            case 'indentity_id':
-            case 'identity_id':
-              return {
-                ...field,
-                answer_text: visitor?.visitor_identity_id,
-              };
+            // case 'indentity_id':
+            // case 'identity_id':
+            //   return {
+            //     ...field,
+            //     answer_text: visitor?.visitor_identity_id,
+            //   };
 
             default:
               return field;
@@ -394,9 +394,9 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
               field.answer_text = visitor.visitor_phone ?? '';
               break;
 
-            case 'indentity_id':
-              field.answer_text = visitor.visitor_identity_id ?? '';
-              break;
+            // case 'indentity_id':
+            //   field.answer_text = visitor.visitor_identity_id ?? '';
+            //   break;
 
             case 'organization':
               field.answer_text = visitor.visitor_organization_name ?? '';
@@ -685,9 +685,9 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
         'email',
         'phone',
         'organization',
-        'indentity_id',
-        'identity_id',
-        'identity_type',
+        // 'indentity_id',
+        // 'identity_id',
+        // 'identity_type',
         'gender',
         'employee',
       ];
@@ -728,9 +728,9 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
       email: v.email,
       phone: v.phone,
       organization: v.Organization?.name ?? v.organization?.name ?? v.organization ?? '',
-      indentity_id: v.identity_id,
-      identity_id: v.identity_id,
-      identity_type: v.identity_type,
+      // indentity_id: v.identity_id,
+      // identity_id: v.identity_id,
+      // identity_type: v.identity_type,
       gender: genderValue,
       employee: v.id,
     };
@@ -801,8 +801,8 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
       'email',
       'phone',
       'organization',
-      'indentity_id',
-      'identity_type',
+      // 'indentity_id',
+      // 'identity_type',
       'gender',
       'employee',
     ];
@@ -844,8 +844,8 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
       email: v.email,
       phone: v.phone,
       organization: isEmployee ? v.Organization?.name || '' : v.organization || '',
-      indentity_id: v.identity_id,
-      identity_type: v.identity_type,
+      // indentity_id: v.identity_id,
+      // identity_type: v.identity_type,
       gender: genderValue,
       employee: v.id,
     };
@@ -5143,6 +5143,23 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
     const outRows = materialRows.map((row, rowIdx) => {
       const rowForms = flattenRowForms(row);
       const rowIdxMap = indexBy(rowForms);
+      const visitorName =
+        rowIdxMap.byRemarks.get('name')?.answer_text ??
+        rowIdxMap.byRemarks.get('fullname')?.answer_text ??
+        '';
+
+      const agendaValue =
+        preAnswerByRemarks.agenda ??
+        sharedPVIdx.byRemarks.get('agenda')?.answer_text ??
+        '';
+
+      const agendaWithVisitor = [
+        agendaValue,
+        visitorName,
+      ]
+        .map((value) => String(value ?? '').trim())
+        .filter(Boolean)
+        .join(' - ');
 
       const question_page = rawSections.map((section: any, sIdx: number) => {
         const formsTpl = formsOf(section);
@@ -5185,7 +5202,14 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
               undefined;
           }
 
-          return mapFieldOut(tpl, fIdx, pick, preAnswerByRemarks);
+          // return mapFieldOut(tpl, fIdx, pick, preAnswerByRemarks);
+          const fieldPreAnswers = { ...preAnswerByRemarks };
+
+          if (r === 'agenda') {
+            fieldPreAnswers.agenda = agendaWithVisitor;
+          }
+
+          return mapFieldOut(tpl, fIdx, pick, fieldPreAnswers);
         });
 
         return {
@@ -5208,7 +5232,17 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
       question_page: visitor.question_page?.map((page: any) => ({
         ...page,
         form: page.form?.map((field: any) => {
-          if (Object.prototype.hasOwnProperty.call(preAnswerByRemarks, field.remarks)) {
+          // Jangan overwrite agenda karena sudah diproses di mapFieldOut
+          if (field.remarks === 'agenda') {
+            return field;
+          }
+
+          if (
+            Object.prototype.hasOwnProperty.call(
+              preAnswerByRemarks,
+              field.remarks,
+            )
+          ) {
             return {
               ...field,
               answer_text: preAnswerByRemarks[field.remarks],
@@ -5413,6 +5447,54 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
     pre_host_id: selectedVisitorType?.pre_host_id ?? null,
   };
 
+  const appendVisitorNameToAgenda = (dataVisitor: any[]) => {
+    return (dataVisitor ?? []).map((visitor) => {
+      const forms = (visitor.question_page ?? []).flatMap(
+        (page: any) => page.form ?? [],
+      );
+
+      const visitorName =
+        forms.find((field: any) =>
+          ['name', 'fullname'].includes(
+            String(field.remarks ?? '').trim().toLowerCase(),
+          ),
+        )?.answer_text ?? '';
+
+      const visitorNameText = String(visitorName).trim();
+
+      const question_page = (visitor.question_page ?? []).map(
+        (page: any) => ({
+          ...page,
+          form: (page.form ?? []).map((field: any) => {
+            if (
+              String(field.remarks ?? '').trim().toLowerCase() !== 'agenda'
+            ) {
+              return field;
+            }
+
+            const agenda = String(field.answer_text ?? '').trim();
+     
+            const cleanAgenda = agenda
+              .replace(new RegExp(`\\s*-\\s*${visitorNameText}$`), '')
+              .trim();
+
+            return {
+              ...field,
+              answer_text: [cleanAgenda, visitorNameText]
+                .filter(Boolean)
+                .join(' - ') + "'s visitor group",
+            };
+          }),
+        }),
+      );
+
+      return {
+        ...visitor,
+        question_page,
+      };
+    });
+  };
+
   const handleOnSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
@@ -5449,13 +5531,20 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
         //   return String(val).trim();
         // };
 
-        const hasPreAnswer = Object.prototype.hasOwnProperty.call(preAnswerByRemarks, base.remarks);
+        const remarks = (base.remarks ?? '').trim().toLowerCase();
 
-        // Gunakan preAnswer hanya jika jawaban field belum tersedia.
-        const answerText = hasPreAnswer
-          ? (preAnswerByRemarks[base.remarks] ?? field.answer_text ?? null)
-          : (field.answer_text ?? (base.remarks === 'is_driving' ? 'false' : null));
+        const hasPreAnswer = Object.prototype.hasOwnProperty.call(
+          preAnswerByRemarks,
+          remarks,
+        );
 
+        let answerText = hasPreAnswer
+          ? (preAnswerByRemarks[remarks] ?? field.answer_text ?? null)
+          : (field.answer_text ?? (remarks === 'is_driving' ? 'false' : null));
+
+        if (remarks === 'agenda') {
+          answerText = field.answer_text ?? answerText;
+        }
         const safeTrim = (val: any): string | null => {
           if (val === undefined || val === null) return null;
 
@@ -5467,7 +5556,6 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
         };
 
         // const answerText = hasPreAnswer ? preAnswerByRemarks[base.remarks] : field.answer_text;
-
         switch (base.field_type) {
           case 9: // Date/Datetime
             if (typeof field.answer_datetime === 'string') {
@@ -5575,6 +5663,7 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
             registered_site: formData.registered_site ?? '',
             type_registered: TYPE_REGISTERED,
             data_visitor: cleanDataVisitor,
+            // data_visitor: appendVisitorNameToAgenda(cleanDataVisitor),
             flow: TYPE_REGISTERED === 0 ? 'Praregister' : 'Invitation',
 
             ...(isAddTransaction && {
@@ -5582,71 +5671,6 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
             }),
           };
         });
-        // const list_group = groupVisitors.map((g) => {
-        //   // const visitorsToBuild =
-        //   //   activeGroupIdx === groupVisitors.indexOf(g) ? dataVisitor : g.data_visitor;
-        //   const visitorsToBuild = g.data_visitor ?? [];
-
-        //   const built = buildFinalPayload(rawSections, groupedPages, visitorsToBuild, {
-        //     visitor_type: formData.visitor_type ?? '',
-        //     is_group: true,
-        //     type_registered: TYPE_REGISTERED,
-        //     tz,
-        //     registered_site: formData.registered_site ?? '',
-        //   });
-
-        //   const cleanDataVisitor = (built.data_visitor ?? []).map((dv: any, idx: number) => {
-        //     const original = visitorsToBuild[idx];
-
-        //     const question_page = (dv.question_page ?? []).map((qp: any, sIdx: number) => {
-        //       const isPurposeVisit =
-        //         qp.name === 'Purpose Visit' || getSectionType(qp) === 'purpose_visit';
-
-        //       if (isPurposeVisit && original?.single_page?.length) {
-        //         return {
-        //           ...qp,
-        //           self_only: true,
-        //           form: original.single_page.map((f: any, fieldIdx: number) =>
-        //             mapField(f, fieldIdx),
-        //           ),
-        //         };
-        //       }
-
-        //       return {
-        //         id: qp.id || qp.Id || rawSections?.[sIdx]?.Id || generateUUIDv4(),
-        //         sort: qp.sort ?? sIdx,
-        //         name: qp.name ?? `Section ${sIdx + 1}`,
-        //         status: qp.status ?? 0,
-        //         is_document: qp.is_document ?? false,
-        //         can_multiple_used: qp.can_multiple_used ?? false,
-        //         foreign_id: qp.foreign_id ?? '',
-        //         self_only: qp.self_only ?? false,
-        //         form: (qp.form ?? []).map(({ id, Id, ...rest }: any) => rest),
-        //       };
-        //     });
-
-        //     return {
-        //       ...dv,
-        //       question_page,
-        //     };
-        //   });
-
-        //   return {
-        //     group_name: g.group_name ?? '',
-        //     group_code: g.group_code ?? '',
-        //     is_group: true,
-        //     visitor_type: formData.visitor_type ?? '',
-        //     tz,
-        //     registered_site: formData.registered_site ?? '',
-        //     type_registered: TYPE_REGISTERED,
-        //     data_visitor: cleanDataVisitor,
-        //     flow: TYPE_REGISTERED === 0 ? 'Praregister' : 'Invitation',
-        //     ...(isAddTransaction && {
-        //       transaction_visitor_id: formData.transaction_visitor_id ?? '',
-        //     }),
-        //   };
-        // });
-
         /*
          * ==========================================
          * ADD TRANSACTION
@@ -5654,34 +5678,6 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
          */
 
         if (isAddTransaction) {
-          // const addTransactionPayload = list_group[0];
-
-          // // optional: cek visitor terlebih dahulu
-          // const hasVisitor =
-          //   addTransactionPayload.data_visitor?.some((visitor: any) =>
-          //     visitor.question_page?.some(
-          //       (page: any) =>
-          //         page.name === 'Visitor Information' &&
-          //         page.form?.some(
-          //           (field: any) =>
-          //             field.remarks === 'name' &&
-          //             typeof field.answer_text === 'string' &&
-          //             field.answer_text.trim() !== '',
-          //         ),
-          //     ),
-          //   ) ?? false;
-
-          // if (!hasVisitor) {
-          //   toast('Minimal isi 1 visitor pada Visitor Information.', 'warning');
-          //   return;
-          // }
-
-          // await createVisitorAddTransactionMutation.mutateAsync(addTransactionPayload);
-
-          // showSwal('success', t('visitorAddedSuccessfully'), 3000);
-
-          // resetMediaState();
-          // clearAnswerFiles();
           const addTransactionPayload = list_group[0];
 
           const hasVisitor =
@@ -5766,10 +5762,11 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
         payload = {
           ...baseMeta,
           data_visitor: [{ question_page }],
+          // data_visitor: appendVisitorNameToAgenda([{ question_page }]),
         };
         // console.log('Payload :', JSON.stringify(payload, null, 2));
         // const parsed = CreateVisitorRequestSchema.parse(payload);
-        // console.log('Final Payload (Single):', JSON.stringify(parsed, null, 2));
+
         // const submitFn = TYPE_REGISTERED === 0 ? createPraRegister : createVisitor;
         // await submitFn(parsed);
         // if (TYPE_REGISTERED === 0) {
@@ -5787,7 +5784,7 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
         // resetMediaState();
         // clearAnswerFiles();
         const parsed = CreateVisitorRequestSchema.parse(payload);
-
+        // console.log('Final Payload (Single):', JSON.stringify(parsed, null, 2));
         setPendingPayload(parsed);
         setPendingSubmitType(TYPE_REGISTERED === 0 ? 'single-preregister' : 'single-invitation');
         setPreviewOpen(true);

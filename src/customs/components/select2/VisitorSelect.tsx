@@ -2,16 +2,9 @@ import { Avatar } from '@mui/material';
 import { debounce } from 'lodash';
 import React, { useMemo } from 'react';
 import AsyncSelect from 'react-select/async';
-import {
-  getAllEmployee,
-  getListVisitor,
-  getListVisitorPagination,
-  getVisitorEmployee,
-  getVisitorInvitation,
-} from 'src/customs/api/admin';
 import { axiosInstance2 } from 'src/customs/api/interceptor';
 import { components } from 'react-select';
-import { IconSearch } from '@tabler/icons-react';
+import { IconId, IconPhone, IconSearch } from '@tabler/icons-react';
 import {
   getInvitationVisitor,
   getInvitationVisitorEmployee,
@@ -19,7 +12,7 @@ import {
 type Visitor = {
   id: string;
   visitor_status: string;
-  visitor_identity_id: string;
+  // visitor_identity_id: string;
   name: string;
   email: string;
   // organization: string;
@@ -29,7 +22,7 @@ type Visitor = {
     [key: string]: any;
   };
   gender: string;
-  identity_id: string;
+  // identity_id: string;
   phone: string;
   identity_image?: string;
   selfie_image?: string;
@@ -196,7 +189,18 @@ const VisitorSelect: React.FC<Props> = ({ onSelect, isEmployee }) => {
             )}
           </div>
           <div style={{ fontSize: 12 }}>{data.email ?? ''}</div>
-          <div style={{ fontSize: 12 }}>{data.phone ?? ''}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <IconPhone size={14} />
+              {data.phone ?? '-'}
+            </span>
+
+            {/* <span>-</span>
+            <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+              <IconId size={14} />
+              {data.identity_id ?? '-'}
+            </span> */}
+          </div>
         </div>
       </div>
     );

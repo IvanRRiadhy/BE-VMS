@@ -129,7 +129,7 @@ const VisitorInvitationActions = ({
               }}
             >
               <Typography variant="h6" fontWeight={600} color="text.primary">
-                Share Link Invitation
+                {t("navigation.shareLink")}
               </Typography>
 
               <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>

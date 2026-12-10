@@ -3136,8 +3136,6 @@ const OperatorView = () => {
     await executeReturnAndCheckout();
   };
 
-
-
   // Extend and revoke access
   const {
     data: invitationAccessControl,

@@ -20,6 +20,7 @@ import CustomTextField from 'src/components/forms/theme-elements/CustomTextField
 import { IconPlus } from '@tabler/icons-react';
 import { Stack } from '@mui/system';
 import TransactionSearch from 'src/customs/pages/Employee/Invitation/components/ui/TransactionSearch';
+import { useTranslation } from 'react-i18next';
 
 interface TransactionVisitorListProps {
   mdUp: boolean;
@@ -66,6 +67,7 @@ const TransactionVisitorList = ({
   handleAdd,
   handleRefresh,
 }: TransactionVisitorListProps) => {
+  const { t } = useTranslation();
   return (
     <Box
       sx={{
@@ -78,7 +80,7 @@ const TransactionVisitorList = ({
       }}
     >
       <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
-        <Typography variant="h5">Transaction Visitor</Typography>
+        <Typography variant="h5">{t("invitation")}</Typography>
         <Tooltip title="Refresh Transaction" arrow>
           <IconButton
             onClick={handleRefresh}

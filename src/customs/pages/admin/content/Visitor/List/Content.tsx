@@ -88,7 +88,7 @@ const Content = () => {
       photo: item.is_employee ? item.employee?.faceimage || '' : item.face_image || '',
       name: item.name || '-',
       email: item.email || '-',
-      identity_id: item.identity_id || '-',
+      // identity_id: item.identity_id || '-',
       is_email_verified: item.is_email_verified || false,
       phone: item.phone || '-',
       organization: item.organization || '-',

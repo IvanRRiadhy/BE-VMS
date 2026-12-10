@@ -316,9 +316,9 @@ const TransactionVisitorDetail = ({
                     Phone
                   </TableCell>
 
-                  <TableCell component="th" scope="row" sx={{ fontSize: '14px' }}>
+                  {/* <TableCell component="th" scope="row" sx={{ fontSize: '14px' }}>
                     Identity ID
-                  </TableCell>
+                  </TableCell> */}
                   <TableCell component="th" scope="row" sx={{ fontSize: '14px' }}>
                     Organization
                   </TableCell>
@@ -329,7 +329,7 @@ const TransactionVisitorDetail = ({
                     Visit End
                   </TableCell> */}
                   <TableCell component="th" scope="row" sx={{ fontSize: '14px' }}>
-                    Site
+                    Location
                   </TableCell>
                   <TableCell component="th" scope="row" sx={{ fontSize: '14px' }}>
                     Status

@@ -24,6 +24,7 @@ import {
   IconUserCheck,
   IconX,
 } from '@tabler/icons-react';
+import { useTranslation } from 'react-i18next';
 
 interface Activity {
   userId: string;
@@ -207,6 +208,8 @@ export default function LastVisitsCard({
     }
   };
 
+  const { t } = useTranslation();
+
   return (
     <Paper
       sx={{
@@ -230,7 +233,7 @@ export default function LastVisitsCard({
         mt={1.2}
       >
         <Typography fontWeight={700} fontSize={16}>
-          Recent Activity
+          {t("recentActivity")}
         </Typography>
 
         <Box
@@ -279,7 +282,7 @@ export default function LastVisitsCard({
         ref={scrollRef}
         sx={{
           px: 2,
-          maxHeight: 420,
+          maxHeight: 450,
           overflowY: 'auto',
           overflowX: 'hidden',
         }}

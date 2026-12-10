@@ -270,44 +270,63 @@ const monthlyColors: Record<string, string> = {
   Extend: '#a45be5',
 };
 
-export const MonthlyTrendChart = ({ data }: MonthlyTrendChartProps) => (
-  <Chart
-    type="line"
-    height={220}
-    series={data.series}
-    options={{
-      ...baseOptions,
-      chart: {
-        ...baseOptions.chart,
-        type: 'line',
-      },
-      colors: data.series.map((item) => monthlyColors[item.name] ?? '#64748b'),
-      stroke: {
-        curve: 'straight',
-        width: [2.5, 2, 2, 2, 2],
-      },
-      markers: {
-        size: 3,
-        hover: {
-          size: 5,
+export const MonthlyTrendChart = ({
+  data,
+  selectedSeries,
+}: any) => {
+  const filteredSeries =
+    selectedSeries === null
+      ? data.series
+      : data.series.filter((item: any) =>
+        selectedSeries.includes(item.name),
+      );
+
+  return (
+    <Chart
+      type="line"
+      height={220}
+      series={filteredSeries}
+      options={{
+        ...baseOptions,
+        chart: {
+          ...baseOptions.chart,
+          type: 'line',
         },
-      },
-      xaxis: {
-        categories: data.months,
-        labels: {
-          style: { fontSize: '10px' },
+        colors: filteredSeries.map(
+          (item: any) => monthlyColors[item.name] ?? '#64748b',
+        ),
+        stroke: {
+          curve: 'straight',
+          width: 2.5,
         },
-      },
-      yaxis: {
-        min: 0,
-        labels: {
-          style: { fontSize: '10px' },
-          formatter: (value: number) => value.toLocaleString('id-ID'),
+        markers: {
+          size: 3,
+          hover: { size: 5 },
         },
-      },
-      legend: {
-        show: false,
-      },
-    }}
-  />
-);
+        xaxis: {
+          categories: data.months,
+          labels: {
+            style: { fontSize: '10px' },
+          },
+        },
+        yaxis: {
+          min: 0,
+          labels: {
+            style: { fontSize: '10px' },
+            formatter: (value: number) =>
+              value.toLocaleString('id-ID'),
+          },
+        },
+        legend: {
+          show: false,
+        },
+        tooltip: {
+          y: {
+            formatter: (value: number) =>
+              value.toLocaleString('id-ID'),
+          },
+        },
+      }}
+    />
+  );
+};

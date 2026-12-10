@@ -165,7 +165,7 @@ const ApprovalSidebar = ({
                       variant="h6"
                       fontWeight="bold"
                       sx={{
-                        width: '150px',
+                        width: '100%',
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',

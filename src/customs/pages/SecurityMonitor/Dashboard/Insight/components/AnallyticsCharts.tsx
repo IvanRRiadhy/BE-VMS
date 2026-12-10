@@ -253,15 +253,7 @@ export const ExtendTrendChart = ({ labels, series }: ExtendTrendChartProps) => (
 
 // MONTHLY LINE CHART
 
-type MonthlyTrendChartProps = {
-  data: {
-    months: string[];
-    series: {
-      name: string;
-      data: number[];
-    }[];
-  };
-};
+
 const monthlyColors: Record<string, string> = {
   'Total Kunjungan': '#2583ed',
   Kendaraan: '#42ad55',
@@ -269,49 +261,74 @@ const monthlyColors: Record<string, string> = {
   'Kena Alarm': '#df3c45',
   Extend: '#a45be5',
 };
-export const MonthlyTrendChart = ({ data }: MonthlyTrendChartProps) => (
-  <Chart
-    type="line"
-    height={220}
-    series={data.series}
-    options={{
-      ...baseOptions,
-      chart: {
-        ...baseOptions.chart,
-        type: 'line',
-      },
-      colors: data.series.map((item) => monthlyColors[item.name] ?? '#64748b'),
-      stroke: {
-        curve: 'straight',
-        width: [2.5, 2, 2, 2, 2],
-      },
-      markers: {
-        size: 3,
-        hover: {
-          size: 5,
+interface MonthlyTrendChartProps {
+  data: {
+    months: string[];
+    series: {
+      name: string;
+      data: number[];
+    }[];
+  };
+  selectedSeries: string[] | null;
+}
+
+export const MonthlyTrendChart = ({
+  data,
+  selectedSeries,
+}: MonthlyTrendChartProps) => {
+  const filteredSeries =
+    selectedSeries === null
+      ? data.series
+      : data.series.filter((item) =>
+        selectedSeries.includes(item.name),
+      );
+
+  return (
+    <Chart
+      type="line"
+      height={220}
+      series={filteredSeries}
+      options={{
+        ...baseOptions,
+        chart: {
+          ...baseOptions.chart,
+          type: 'line',
         },
-      },
-      xaxis: {
-        categories: data.months,
-        labels: {
-          style: { fontSize: '10px' },
+        colors: filteredSeries.map(
+          (item) => monthlyColors[item.name] ?? '#64748b',
+        ),
+        stroke: {
+          curve: 'straight',
+          width: 2.5,
         },
-      },
-      yaxis: {
-        min: 0,
-        labels: {
-          style: { fontSize: '10px' },
-          formatter: (value: number) => value.toLocaleString('id-ID'),
+        markers: {
+          size: 3,
+          hover: { size: 5 },
         },
-      },
-      legend: {
-        show: false,
-      },
-      tooltip: {
-        y: {
-          formatter: (value: number) => value.toLocaleString('id-ID'),
+        xaxis: {
+          categories: data.months,
+          labels: {
+            style: { fontSize: '10px' },
+          },
         },
-      },
-    }}
-  />
-);
+        yaxis: {
+          min: 0,
+          labels: {
+            style: { fontSize: '10px' },
+            formatter: (value: number) =>
+              value.toLocaleString('id-ID'),
+          },
+        },
+        legend: {
+          show: false,
+        },
+        tooltip: {
+          y: {
+            formatter: (value: number) =>
+              value.toLocaleString('id-ID'),
+          },
+        },
+      }}
+    />
+  );
+};

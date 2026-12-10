@@ -88,11 +88,11 @@ const HeaderHorizontal = ({ itemDataCustomNavListing, itemDataCustomSidebarItems
                 <img src={Logo} width={45} height={45} />
               </Box>
             )} */}
-            {lgUp && (
+            {/* {lgUp && (
               <Box sx={{ width: xl ? '0px' : 'none', overflow: 'hidden' }}>
                 <img src={logoUrl} width={45} height={45} />
               </Box>
-            )}
+            )} */}
           </Box>
           {xl && (
             <IconButton

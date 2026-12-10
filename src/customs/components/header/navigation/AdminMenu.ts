@@ -271,18 +271,18 @@ export const AdminNavListingData: ItemDataCustomNavListing[] = [
     children: [
       {
         id: uniqueId(),
-        title: 'List Visitor',
+        title: 'navigation.list_visitor',
         icon: IconUserCircle,
         chipColor: 'secondary',
         href: '/admin/visitor/list-visitor',
       },
-      {
-        id: uniqueId(),
-        title: 'Live Visitor',
-        icon: IconUserCircle,
-        chipColor: 'secondary',
-        href: '/admin/visitor/live-visitor',
-      },
+      // {
+      //   id: uniqueId(),
+      //   title: 'Live Visitor',
+      //   icon: IconUserCircle,
+      //   chipColor: 'secondary',
+      //   href: '/admin/visitor/live-visitor',
+      // },
       {
         id: uniqueId(),
         title: 'transction_visitor',
@@ -292,7 +292,7 @@ export const AdminNavListingData: ItemDataCustomNavListing[] = [
       },
       {
         id: uniqueId(),
-        title: 'Share Link Invitation',
+        title: 'navigation.shareLink',
         icon: IconUserCircle,
         chipColor: 'secondary',
         href: '/admin/visitor/share-link',
@@ -684,28 +684,28 @@ export const AdminCustomSidebarItemsData: ItemDataCustomSidebarItems[] = [
     children: [
       {
         id: uniqueId(),
-        title: 'List Visitor',
+        title: 'navigation.list_visitor',
         icon: IconUserCircle,
         chipColor: 'secondary',
         href: '/admin/visitor/list-visitor',
       },
+      // {
+      //   id: uniqueId(),
+      //   title: 'Live Visitor',
+      //   icon: IconUserCircle,
+      //   chipColor: 'secondary',
+      //   href: '/admin/visitor/live-visitor',
+      // },
       {
         id: uniqueId(),
-        title: 'Live Visitor',
-        icon: IconUserCircle,
-        chipColor: 'secondary',
-        href: '/admin/visitor/live-visitor',
-      },
-      {
-        id: uniqueId(),
-        title: 'Transaction Visitor',
+        title: 'transction_visitor',
         icon: IconUserCircle,
         chipColor: 'secondary',
         href: '/admin/visitor/transaction-visitor',
       },
       {
         id: uniqueId(),
-        title: 'Share Link Invitation',
+        title: 'navigation.shareLink',
         icon: IconUserCircle,
         chipColor: 'secondary',
         href: '/admin/visitor/share-link',
@@ -1381,7 +1381,7 @@ export const EmployeeNavListingData: ItemDataCustomNavListing[] = [
   },
   {
     id: uniqueId(),
-    title: 'Share Link Invitation',
+    title: 'navigation.shareLink',
     icon: IconMail,
     chipColor: 'secondary',
     href: '/employee/share-link',
@@ -1465,7 +1465,7 @@ export const EmployeeCustomSidebarItemsData: ItemDataCustomSidebarItems[] = [
   },
   {
     id: uniqueId(),
-    title: 'Share Link Invitation',
+    title: 'navigation.shareLink',
     icon: IconMail,
     chipColor: 'secondary',
     href: '/employee/share-link',
@@ -1627,13 +1627,13 @@ export const SecurityMonitorNavListingData: ItemDataCustomNavListing[] = [
   //   chipColor: 'secondary',
   //   href: '/employee/notification',
   // },
-  {
-    id: uniqueId(),
-    title: 'Parking',
-    icon: IconCar,
-    chipColor: 'secondary',
-    href: '/employee/parking',
-  },
+  // {
+  //   id: uniqueId(),
+  //   title: 'Parking',
+  //   icon: IconCar,
+  //   chipColor: 'secondary',
+  //   href: '/employee/parking',
+  // },
   // {
   //   id: uniqueId(),
   //   title: 'Report',

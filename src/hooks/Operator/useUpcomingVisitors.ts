@@ -3,6 +3,7 @@ import { getUpComingVisitors } from 'src/customs/api/operator';
 import { formatDateTime } from 'src/utils/formatDatePeriodEnd';
 
 export const useUpcomingVisitors = ({
+  today,
   page,
   rowsPerPage,
   sortDir,
@@ -15,9 +16,11 @@ export const useUpcomingVisitors = ({
   showHost,
   startDate,
   endDate,
+  tz,
 }: {
-  page: number;
-  rowsPerPage: number;
+  today?: boolean;
+  page?: number;
+  rowsPerPage?: number;
   sortDir: string;
   search?: string;
   visitorType?: string;
@@ -28,6 +31,7 @@ export const useUpcomingVisitors = ({
   showHost?: boolean;
   startDate?: string;
   endDate?: string;
+  tz?: string;
 }) => {
   return useQuery({
     queryKey: [
@@ -44,14 +48,19 @@ export const useUpcomingVisitors = ({
       showHost,
       startDate,
       endDate,
+      tz,
     ],
     queryFn: async () => {
       const res = await getUpComingVisitors({
-        today: 'true',
+        today: today ?? true,
         visitor_type: visitorType,
         all_visitor_type: allVisitorType ? 'true' : undefined,
-        start: page * rowsPerPage,
-        length: rowsPerPage,
+        ...(page !== undefined && rowsPerPage !== undefined
+          ? {
+              start: page * rowsPerPage,
+              length: rowsPerPage,
+            }
+          : {}),
         sortDir,
         search,
         showCheckout,
@@ -60,6 +69,7 @@ export const useUpcomingVisitors = ({
         showHost,
         startDate,
         endDate,
+        tz,
       });
 
       const filteredCollection = res.collection.filter((items: any) => items.is_host !== true);

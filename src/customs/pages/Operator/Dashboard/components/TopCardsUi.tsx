@@ -1,9 +1,33 @@
-import { Grid2 as Grid, Card, Typography, Box, Stack } from '@mui/material';
-import PersonSearchIcon from '@mui/icons-material/PersonSearch';
+
+
+import {
+  Grid2 as Grid,
+  Card,
+  Typography,
+  Box,
+  Stack,
+} from '@mui/material';
+import {
+  IconLogin,
+  IconLogout,
+  IconCircleMinus,
+  IconHourglass,
+  IconUsersGroup,
+  IconTimeDuration0,
+  IconClock,
+} from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
 import { getVisitorChart } from 'src/customs/api/admin';
 import { useSelector } from 'react-redux';
-
+import { useUpcomingVisitors } from 'src/hooks/Operator/useUpcomingVisitors';
+import { useQuery } from '@tanstack/react-query';
+import { getInsightSummary } from 'src/customs/api/Admin/Dashboard/insight';
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
+import { useTranslation } from 'react-i18next';
+dayjs.extend(utc);
+dayjs.extend(timezone);
 interface VisitorStatusItem {
   visitor_status: string;
   Count: number;
@@ -14,8 +38,16 @@ interface ApiDateGroup {
   status: VisitorStatusItem[];
 }
 
-export default function TopCardsUI({ onOpenQuick }: any) {
-  const { startDate, endDate } = useSelector((state: any) => state.dateRange);
+const normalizeStatusKey = (value: string) =>
+  String(value ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]/g, '');
+
+const TopCardsUI = ({ onOpenQuick }: any) => {
+  const { startDate, endDate } = useSelector(
+    (state: any) => state.dateRange,
+  );
 
   const [stats, setStats] = useState<Record<string, number>>({});
 
@@ -27,10 +59,22 @@ export default function TopCardsUI({ onOpenQuick }: any) {
     return `${year}-${month}-${day}`;
   };
 
-  const start = formatLocalDate(startDate);
-  const end = formatLocalDate(endDate);
+  const start = startDate ? formatLocalDate(startDate) : '';
+  const end = endDate ? formatLocalDate(endDate) : '';
+
+  const userTimezone = dayjs.tz.guess();
+
+  const startDateUtc = startDate
+    ? dayjs(startDate).tz(userTimezone).startOf('day').utc().toISOString()
+    : undefined;
+
+  const endDateUtc = endDate
+    ? dayjs(endDate).tz(userTimezone).endOf('day').utc().toISOString()
+    : undefined;
 
   useEffect(() => {
+    if (!start || !end) return;
+
     const fetchData = async () => {
       try {
         const res = await getVisitorChart(start, end);
@@ -39,22 +83,21 @@ export default function TopCardsUI({ onOpenQuick }: any) {
 
         const currentTotals: Record<string, number> = {};
 
-        const rangeStart = new Date(`${start}T00:00:00`);
-        const rangeEnd = new Date(`${end}T23:59:59.999`);
-
         collection.forEach((day) => {
-          const dayDate = new Date(`${day.date.split('T')[0]}T00:00:00`);
+          const dayDate = String(day.date ?? '').slice(0, 10);
 
-          if (dayDate < rangeStart || dayDate > rangeEnd) {
-            return;
-          }
+          if (dayDate < start || dayDate > end) return;
 
           (day.status || []).forEach((item) => {
-            const key = item.visitor_status.trim().toLowerCase();
+            const key = normalizeStatusKey(item.visitor_status);
+            const count = Number(item.Count || 0);
 
-            currentTotals[key] = (currentTotals[key] || 0) + Number(item.Count || 0);
+            currentTotals[key] =
+              (currentTotals[key] || 0) + count;
           });
         });
+
+        // console.log('Visitor Activity Totals:', currentTotals);
 
         setStats(currentTotals);
       } catch (err) {
@@ -66,91 +109,137 @@ export default function TopCardsUI({ onOpenQuick }: any) {
     fetchData();
   }, [start, end]);
 
-  const CardItems = [
+  const [sortDir, setSortDir] = useState('desc');
+  const liveVisitorQuery = useUpcomingVisitors({
+    today: false,
+    sortDir,
+    allVisitorType: true,
+    ...(start && {
+      startDate: startDateUtc,
+    }),
+    ...(end && {
+      endDate: endDateUtc,
+    }),
+    showHost: false,
+    tz: userTimezone
+  });
+
+
+  const totalUpcomingVisitors =
+    liveVisitorQuery.data?.recordsFiltered ?? 0;
+
+  const { data, isLoading, isFetching, isError } = useQuery({
+    queryKey: ['insight-summary', startDate, endDate, userTimezone],
+    enabled: Boolean(startDate && endDate),
+    queryFn: () => getInsightSummary(startDateUtc, endDateUtc, true, false, userTimezone),
+  });
+  const analytics = data?.collection;
+  const formatNumber = (value?: number) => (value ?? 0).toLocaleString('id-ID');
+  const kpis = analytics?.kpis;
+  const { t } = useTranslation();
+  const cardItems = [
     {
-      title: 'Visitors Expected',
-      value: stats['preregis'] ?? 0,
+      title: t("total_upcoming_visitors"),
+      key: 'upcoming',
+      value: totalUpcomingVisitors,
+      icon: <IconUsersGroup size={22} />,
+      color: '#4B5563',
     },
     {
-      title: 'Checked In Visitors',
-      value: stats['checkin'] ?? 0,
+      title: 'Check In',
+      key: 'checkin',
+      icon: <IconLogin size={22} />,
+      color: '#16A765',
     },
     {
-      title: 'Check Out Visitors',
-      value: stats['checkout'] ?? 0,
+      title: 'Check Out',
+      key: 'checkout',
+      icon: <IconLogout size={22} />,
+      color: '#E53935',
     },
     {
-      title: 'Defaulted Visitors',
-      value: stats['denied'] ?? 0,
-    },
-    {
-      title: 'Pending Visits',
-      value: (stats['waiting'] ?? 0) + (stats['queue'] ?? 0) + (stats['pracheckin'] ?? 0),
+      title: 'Total Extend',
+      key: 'extend',
+      value: formatNumber(kpis?.need_extend),
+      icon: <IconClock size={22} />,
+      color: 'primary.main',
     },
   ];
 
   return (
-    <Grid container spacing={2} alignItems="stretch">
-      {CardItems.map((item, index) => (
-        <Grid key={index} size={{ xs: 12, sm: 6, md: 3, lg: 2.4 }} sx={{ display: 'flex' }}>
+    <Grid container spacing={2}>
+      {cardItems.map((item) => (
+        <Grid
+          key={item.key}
+          size={{
+            xs: 12,
+            sm: 6,
+            md: 6,
+            lg: 3,
+          }}
+        >
           <Card
+            elevation={0}
             sx={{
-              flex: 1,
+              height: 135,
               borderRadius: 3,
-              p: 4,
-              minHeight: 120,
-              boxShadow: '0px 2px 10px rgba(0,0,0,0.08)',
+              bgcolor: '#FFFFFF',
+              boxShadow: '0px 2px 10px rgba(0,0,0,0.06)',
               display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
+              alignItems: 'center',
+              px: 3,
             }}
           >
-            <Stack direction="row" justifyContent="space-between" alignItems="flex-start">
-              <Box>
-                <Typography
-                  sx={{
-                    fontSize: 42,
-                    fontWeight: 500,
-                    lineHeight: 1,
-                    color: '#4A4A4A',
-                  }}
-                >
-                  {item.value}
-                </Typography>
-              </Box>
-
+            <Stack
+              direction="row"
+              alignItems="center"
+              spacing={2}
+            >
               <Box
                 sx={{
-                  width: 50,
-                  height: 50,
+                  width: 44,
+                  height: 44,
+                  minWidth: 44,
                   borderRadius: '50%',
-                  backgroundColor: '#3F51F7',
+                  bgcolor: item.color,
+                  color: '#FFFFFF',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
               >
-                <PersonSearchIcon
+                {item.icon}
+              </Box>
+
+              <Box>
+                <Typography
                   sx={{
-                    color: '#fff',
-                    fontSize: 25,
+                    fontSize: 16,
+                    fontWeight: 600,
+                    color: '#111827',
+                    lineHeight: 1.5,
                   }}
-                />
+                >
+                  {item.title}
+                </Typography>
+
+                <Typography
+                  sx={{
+                    fontSize: 23,
+                    fontWeight: 700,
+                    color: '#000000',
+                    lineHeight: 1.4,
+                  }}
+                >
+                  {item.value ?? stats[item.key] ?? 0}
+                </Typography>
               </Box>
             </Stack>
-
-            <Typography
-              sx={{
-                fontSize: 15,
-                fontWeight: 600,
-                color: '#4A4A4A',
-              }}
-            >
-              {item.title}
-            </Typography>
           </Card>
         </Grid>
       ))}
     </Grid>
   );
-}
+};
+
+export default TopCardsUI;

@@ -31,7 +31,13 @@ const Content = () => {
     createMutation.isPending || sendEmailMutation.isPending || deleteMutation.isPending;
   const [openSendEmail, setOpenSendEmail] = useState(false);
   const { t } = useTranslation();
-
+  const [selectedShareLink, setSelectedShareLink] = useState(null);
+  const [selectedShareLinkId, setSelectedShareLinkId] = useState<string | null>(null);
+  const [generatedLink, setGeneratedLink] = useState('');
+  const [expiredAt, setExpiredAt] = useState<string | null>(null);
+  const [openInviteViaLinkEmail, setOpenInviteViaLinkEmail] = useState(false);
+  const [openCreateLink, setOpenCreateLink] = useState(false);
+  const [openDetailLink, setOpenDetailLink] = useState(false);
   const { data, isLoading } = useShareLinkPagination({
     page,
     rowsPerPage,
@@ -40,7 +46,6 @@ const Content = () => {
   });
 
   const shareLinkList = data?.collection ?? [];
-
   const totalFilterRecords = data?.RecordsFiltered ?? 0;
 
   const handleSearch = useCallback(
@@ -53,27 +58,19 @@ const Content = () => {
 
   const cards = [
     {
-      title: 'Total Share Link',
+      title: 'Total ' + t('linkInvitation'),
       icon: IconLink,
       subTitle: `${totalFilterRecords}`,
       color: 'none',
     },
     {
-      title: t('shareLink'),
+      title: t('createShareLink'),
       icon: IconLink,
       subTitle: iconAdd,
       subTitleSetting: 'image',
       color: 'none',
     },
   ];
-
-  const [selectedShareLink, setSelectedShareLink] = useState(null);
-  const [selectedShareLinkId, setSelectedShareLinkId] = useState<string | null>(null);
-  const [generatedLink, setGeneratedLink] = useState('');
-  const [expiredAt, setExpiredAt] = useState<string | null>(null);
-  const [openInviteViaLinkEmail, setOpenInviteViaLinkEmail] = useState(false);
-  const [openCreateLink, setOpenCreateLink] = useState(false);
-  const [openDetailLink, setOpenDetailLink] = useState(false);
 
   const handleOpenInviteDialog = async (row: any) => {
     const res = await getShareLinkById(row.id);
@@ -92,7 +89,6 @@ const Content = () => {
     try {
       await createMutation.mutateAsync(payload);
       setOpenCreateLink(false);
-      // showSwal('success', 'Successfully created share link');
       showSwal('success', t('createSuccess', { name: 'share link' }));
     } catch (err: any) {
       const errorMessage =
@@ -166,20 +162,6 @@ const Content = () => {
 
   const handleDeleteLink = async (id: string) => {
     try {
-      // const confirm = await Swal.fire({
-      //   title: 'Do you want to delete this link?',
-      //   icon: 'question',
-      //   showCancelButton: true,
-      //   confirmButtonText: 'Yes',
-      //   cancelButtonText: 'Cancel',
-      //   reverseButtons: true,
-      //   confirmButtonColor: '#4caf50',
-      //   customClass: {
-      //     title: 'swal2-title-custom',
-      //     htmlContainer: 'swal2-text-custom',
-      //   },
-      // });
-
       const confirm = await showSwal('confirm', t('confirmDelete', { name: 'Share Link' }));
 
       if (!confirm.isConfirmed) return;
@@ -237,7 +219,7 @@ const Content = () => {
   };
 
   return (
-    <Container title="Share Link" description="Manage Share Link">
+    <Container title={t("navigation.shareLink")} description="Manage Share Link">
       <Box>
         <Grid container spacing={3}>
           <Grid size={{ xs: 12, lg: 12 }}>

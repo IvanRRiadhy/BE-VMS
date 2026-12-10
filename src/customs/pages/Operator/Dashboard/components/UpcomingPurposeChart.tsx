@@ -1,6 +1,8 @@
 import Chart from 'react-apexcharts';
 import { ApexOptions } from 'apexcharts';
 import { Card, CardContent, Typography } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
+import { useTranslation } from 'react-i18next';
 interface UpcomingPurposeItem {
   id: string;
   name: string;
@@ -14,6 +16,7 @@ interface UpcomingPurposeChartProps {
 export default function UpcomingPurposeChart({ data }: UpcomingPurposeChartProps) {
   const labels = data.map((item) => item.name);
   const series = data.map((item) => item.count);
+  const theme = useTheme();
 
   const options: ApexOptions = {
     chart: {
@@ -22,6 +25,7 @@ export default function UpcomingPurposeChart({ data }: UpcomingPurposeChartProps
         show: false,
       },
     },
+    colors: [theme.palette.primary.main],
     labels,
     legend: {
       position: 'bottom',
@@ -43,7 +47,7 @@ export default function UpcomingPurposeChart({ data }: UpcomingPurposeChartProps
       },
     },
   };
-
+  const { t } = useTranslation();
   return (
     <Card
       sx={{
@@ -63,7 +67,7 @@ export default function UpcomingPurposeChart({ data }: UpcomingPurposeChartProps
           }}
           variant="h6"
         >
-          Upcoming Visit Purpose
+          {t("upcoming_visit_purpose")}
         </Typography>
 
         {data.length > 0 ? (

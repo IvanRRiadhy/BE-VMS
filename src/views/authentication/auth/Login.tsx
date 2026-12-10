@@ -212,9 +212,9 @@ const Login = () => {
           'Invalid CAPTCHA code. Please try again.'
         );
 
-        setSnackbarMsg('Invalid CAPTCHA code. Please try again.');
-        setSnackbarType('error');
-        setSnackbarOpen(true);
+        // setSnackbarMsg('Invalid CAPTCHA code. Please try again.');
+        // setSnackbarType('error');
+        // setSnackbarOpen(true);
         return;
       }
 
@@ -590,7 +590,7 @@ const Login = () => {
               position: 'relative',
             }}
           >
-            <Box
+            {/* <Box
               sx={{
                 display: {
                   xs: 'none',
@@ -615,7 +615,7 @@ const Login = () => {
                   objectFit: 'contain',
                 }}
               />
-            </Box>
+            </Box> */}
             <Grid
               container
               spacing={0}
@@ -725,7 +725,7 @@ const Login = () => {
                         }}
                       />
 
-                      <Box
+                      {/* <Box
                         sx={{
                           position: 'relative',
                           width: 64,
@@ -742,7 +742,7 @@ const Login = () => {
                         }}
                       >
                         <IconShieldCheck size={34} color="#FFC247" />
-                      </Box>
+                      </Box> */}
                       <Box
                         sx={{
                           position: 'absolute',
@@ -865,7 +865,7 @@ const Login = () => {
 
                             <Box sx={{ mt: 3, flexGrow: 1 }}>
                               <Typography variant="h5" fontWeight={700}>
-                                User System
+                                System Administrator
                               </Typography>
 
                               <Typography
@@ -897,7 +897,7 @@ const Login = () => {
                                   fontWeight: 600,
                                 }}
                               >
-                                User System
+                                System Administrator
                               </Typography>
 
                               <Box className="access-arrow" sx={{ transition: 'all 0.3s' }}>
@@ -980,7 +980,7 @@ const Login = () => {
 
                             <Box sx={{ mt: 3, flexGrow: 1 }}>
                               <Typography variant="h5" fontWeight={700}>
-                                Satker
+                                User
                               </Typography>
 
                               <Typography
@@ -1012,7 +1012,7 @@ const Login = () => {
                                   fontWeight: 600,
                                 }}
                               >
-                                Satker
+                                User
                               </Typography>
 
                               <Box className="access-arrow" sx={{ transition: 'all 0.3s' }}>
@@ -1270,7 +1270,7 @@ const Login = () => {
                                   id="username"
                                   variant="outlined"
                                   fullWidth
-                                  placeholder="Enter your username"
+                                  placeholder={t('placeholder.username')}
                                   value={username}
                                   onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                                     setUsername(e.target.value)
@@ -1322,7 +1322,7 @@ const Login = () => {
                                   autoComplete="current-password"
                                   variant="outlined"
                                   fullWidth
-                                  placeholder="Enter your password"
+                                  placeholder={t('placeholder.password')}
                                   value={password}
                                   onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
                                     setPassword(e.target.value)
@@ -1444,7 +1444,7 @@ const Login = () => {
                                       id="captcha"
                                       variant="outlined"
                                       fullWidth
-                                      placeholder="Enter CAPTCHA code"
+                                      placeholder={t('placeholder.captcha')}
                                       value={captchaCode}
                                       onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                                         setCaptchaCode(e.target.value);

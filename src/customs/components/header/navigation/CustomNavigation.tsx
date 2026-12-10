@@ -76,7 +76,7 @@ const CustomNavigation: React.FC<CustomNavigationProps> = ({
           src="https://upload.wikimedia.org/wikipedia/commons/3/39/BI_Logo.png"
           width={'180px'}
         /> */}
-        <img src={Logo} width={55} height={55} />
+        {/* <img src={Logo} width={55} height={55} /> */}
       </Box>
       <Divider />
       {/* ------------------------------------------- */}

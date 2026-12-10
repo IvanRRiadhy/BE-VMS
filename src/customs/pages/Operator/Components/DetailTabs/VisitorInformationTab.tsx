@@ -265,7 +265,7 @@ const VisitorInformationTab = ({
                             <Box display="flex" gap={2}>
                                 <IconMapPin />
                                 <Box>
-                                    <CustomFormLabel sx={{ mt: 0, mb: 0.5 }}>Site</CustomFormLabel>
+                                    <CustomFormLabel sx={{ mt: 0, mb: 0.5 }}>Location</CustomFormLabel>
                                     <Typography>{data?.site_place_name || '-'}</Typography>
                                 </Box>
                             </Box>

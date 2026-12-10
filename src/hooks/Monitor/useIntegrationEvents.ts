@@ -69,19 +69,41 @@ import { formatDateTime } from 'src/utils/formatDatePeriodEnd';
 
 interface UseActivityLogsParams {
   rowsPerPage?: number;
-  search?: string;
+  keyword?: string;
   sortColumn?: string;
   sortDir?: 'asc' | 'desc';
+  sourceType?: string;
+  section?: string;
+  eventType?: string;
+  startDate?: string;
+  endDate?: string;
 }
 
 export const useIntegrationEvents = ({
   rowsPerPage = 25,
-  search = '',
+  keyword = '',
   sortColumn = 'action_at',
   sortDir = 'desc',
+  sourceType = '',
+  section = '',
+  eventType = '',
+  startDate = '',
+  endDate = '',
 }: UseActivityLogsParams = {}) => {
   const query = useInfiniteQuery({
-    queryKey: ['integration-events', rowsPerPage, search, sortColumn, sortDir],
+    queryKey: [
+      'integration-events',
+      rowsPerPage,
+      keyword,
+      sortColumn,
+      sortDir,
+      sourceType,
+      section,
+      eventType,
+      startDate,
+      endDate,
+    ],
+
     initialPageParam: 0,
 
     queryFn: ({ pageParam }) => {
@@ -91,7 +113,12 @@ export const useIntegrationEvents = ({
         length: rowsPerPage,
         sort_column: sortColumn,
         sort_dir: sortDir,
-        'search[value]': search,
+        keyword: keyword,
+        source_type: sourceType || undefined,
+        section: section || undefined,
+        event_type: eventType || undefined,
+        start_date: startDate || undefined,
+        end_date: endDate || undefined,
       };
 
       return getMonitorIntegrationEvents(payload);
@@ -116,20 +143,18 @@ export const useIntegrationEvents = ({
 
   const formattedData =
     query.data?.pages.flatMap((page) =>
-      (page?.collection ?? [])
-        // .filter((item: any) => !item.external_event_id)
-        .map((item: any) => ({
-          id: item.id,
-          source_type: item.source_type,
-          message: item.message,
-          location: item.location || '-',
-          visitor_name: item.visitor_name,
-          host: item.host_name,
-          site: item.site_name,
-          received_at: item.received_at ? formatDateTime(item.received_at) : '-',
-          is_alarm: item.is_alarm,
-          payload: item.payload,
-        })),
+      (page?.collection ?? []).map((item: any) => ({
+        id: item.id,
+        source_type: item.source_type,
+        message: item.message,
+        location: item.location || '-',
+        visitor_name: item.visitor_name,
+        host: item.host_name,
+        site: item.site_name,
+        received_at: item.received_at ? formatDateTime(item.received_at) : '-',
+        is_alarm: item.is_alarm,
+        payload: item.payload,
+      })),
     ) ?? [];
 
   return {

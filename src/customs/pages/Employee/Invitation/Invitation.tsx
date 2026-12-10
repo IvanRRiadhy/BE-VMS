@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo, useCallback } from 'react';
 import {
   Box,
   Grid2 as Grid,
-  IconButton,
   Portal,
   Snackbar,
   Alert,
@@ -21,7 +20,6 @@ import iconAdd from '../../../..//assets/images/svgs/add-circle.svg';
 import TopCard from 'src/customs/components/cards/TopCard';
 import { CreateVisitorRequestSchema } from 'src/customs/api/models/Admin/Visitor';
 import {
-  getAllVisitorPagination,
   getEmployeeById,
   getVisitorFormTransaction,
   getVisitorTransactionByIds,
@@ -41,16 +39,11 @@ import RelatedInvitationDialog from '../Components/Dialog/RelatedInvitationDialo
 import InvitationShareDialog from '../../admin/content/Visitor/Trx/components/Dialog/InvitationShareDialog';
 import ShareLinkDialog from '../../admin/content/Visitor/Trx/components/Dialog/ShareLinkDialog';
 import ConfirmUnsavedDialog from 'src/customs/pages/admin/components/ConfirmUnsavedDialog';
-import { QuickAccessDialog } from '../Components/Dialog/QuickAccessDialog';
 import useInvitationVisitorType from 'src/hooks/Invitation/useInvitationVisitorType';
 import { useDebounce } from 'src/hooks/useDebounce';
 import { useInvitationVisitorEmployee } from 'src/hooks/Invitation/useInvitationVisitorEmployee';
-import { cancelVisitor } from 'src/customs/api/users';
-import VisitorDetailPanel from './components/VisitorDetailPanel';
 import VisitorListTable from './components/VisitorListTable';
 import { useTranslation } from 'react-i18next';
-import { useQuickAccessPagination } from 'src/hooks/Visitor/useQuickAccessPagination';
-import { useQuickAccessMutation } from 'src/hooks/Visitor/useQuickAccesMutation';
 import GlobalBackdropLoading from '../../Operator/Components/GlobalBackdrop';
 import { useShareLinkMutation } from 'src/hooks/Visitor/useShareLinkMutation';
 import { useTransactionVisitorPagination } from 'src/hooks/Visitor/Transaction/useTransactionPagination';
@@ -131,7 +124,7 @@ const Content = () => {
   const [disabledIndexes, setDisabledIndexes] = useState<number[]>([]);
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<string | null>(null);
   const [selectedShareLinkId, setSelectedShareLinkId] = useState<string | null>(null);
-  const secdrawerWidth = 350;
+  const secdrawerWidth = 400;
   const [groupVisitors, setGroupVisitors] = useState<any[]>([]);
 
   const handleEmployeeClick = (employeeId: string) => {
@@ -291,94 +284,29 @@ const Content = () => {
 
   const groupHeader = detailData?.collection?.[0] ?? null;
 
-  // const [quickSearch, setQuickSearch] = useState('');
-  // const [quickPage, setQuickPage] = useState(0);
-  // const [quickRowsPerPage, setQuickRowsPerPage] = useState(10);
 
-  // const { data: quickAccessResult, isLoading: isLoadingQuickAccess } = useQuickAccessPagination({
-  //   page: quickPage,
-  //   rowsPerPage: quickRowsPerPage,
-  //   search: quickSearch,
-  // });
-
-  // const { createMutation: createQuickAccess } = useQuickAccessMutation();
-
-  // const processedQuickAccessData = useMemo(() => {
-  //   if (!quickAccessResult?.collection) return [];
-
-  //   return quickAccessResult.collection
-  //     .map((item: any) => {
-  //       const isExpired =
-  //         item.visitor_period_end && dayjs(item.visitor_period_end).isBefore(dayjs(), 'day');
-
-  //       return {
-  //         id: item.id,
-  //         visitor_type: item.visitor_type_name || '-',
-  //         name: item.visitor_name || '-',
-  //         // identity_id: item.visitor_identity_id || '-',
-  //         email: item.visitor_email || '-',
-  //         organization: item.visitor_organization_name || '-',
-  //         receiver_name: item.receiver_name || '-',
-  //         invitation_code: item.invitation_code || '-',
-  //         phone: item.visitor_phone || '-',
-  //         visitor_period_start: item.visitor_period_start || '-',
-  //         visitor_period_end: formatDateTime(item.visitor_period_end,item.extend_visitor_period),
-  //         invitation_created_at: item.invitation_created_at,
-  //         host: item.host ?? '-',
-  //         visitor_status: isExpired ? 'Expired' : item.visitor_status || '-',
-  //       };
-  //     })
-  //     .sort((a: any, b: any) => {
-  //       const dateA = a.invitation_created_at ?? a.visitor_period_start;
-  //       const dateB = b.invitation_created_at ?? b.visitor_period_start;
-
-  //       return dayjs(dateB).valueOf() - dayjs(dateA).valueOf();
-  //     })
-  //     .map(({ invitation_created_at, ...rest }: any) => rest);
-  // }, [quickAccessResult]);
-
-  const visitorTableData = {
-    // data: visitorDataAll,
-    // dataQuickAccess: processedQuickAccessData,
-    // RecordsFiltered: processedData.length,
-    // RecordsTotal: processedData.length,
-  };
 
   const cards = [
     {
-      title: 'Total Transaction',
+      title: 'Total ' + t('invitation'),
       icon: IconUserPlus,
       subTitle: `${totalFilteredRecords}`,
       color: 'none',
     },
-    // {
-    //   title: 'Check In',
-    //   icon: IconLogin,
-    //   subTitle: `0`,
-    //   subTitleSetting: 10,
-    //   color: 'none',
-    // },
-    // {
-    //   title: 'Check Out',
-    //   icon: IconLogout,
-    //   subTitle: `0`,
-    //   subTitleSetting: 10,
-    //   color: 'none',
-    // },
     {
-      title: t('add') + ' Invitation',
+      title: t('add') + " " + t("invitation"),
       icon: IconUserPlus,
       subTitle: iconAdd,
       subTitleSetting: 'image',
       color: 'none',
     },
-    {
-      title: t('shareLink'),
-      icon: IconLink,
-      subTitle: iconAdd,
-      subTitleSetting: 'image',
-      color: 'none',
-    },
+    // {
+    //   title: t('shareLink'),
+    //   icon: IconLink,
+    //   subTitle: iconAdd,
+    //   subTitleSetting: 'image',
+    //   color: 'none',
+    // },
     // {
     //   title: t('quickAccess'),
     //   icon: IconBolt,

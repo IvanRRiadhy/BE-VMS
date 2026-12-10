@@ -74,7 +74,7 @@ export const useDetailShareLink = (id: string, enabled = true) => {
           .map((item: any) => ({
             Name: item.visitor_name,
             Organization: item.visitor_organization_name,
-            'Identity ID': item.visitor_identity_id,
+            // 'Identity ID': item.visitor_identity_id,
             Phone: item.visitor_phone,
             Email: item.visitor_email,
             site: item.site_place_name,

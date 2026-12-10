@@ -34,7 +34,7 @@ const Approval = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const theme = useTheme();
   const mdUp = useMediaQuery(theme.breakpoints.up('lg'));
-  const secdrawerWidth = 350;
+  const secdrawerWidth = 450;
   const [searchKeyword, setSearchKeyword] = useState('');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const [selectedGroup, setSelectedGroup] = useState<Group | null>(null);

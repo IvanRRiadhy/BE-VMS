@@ -232,14 +232,14 @@ const DashboardOperator = () => {
               <PendingVisitsCard />
             </Grid> */}
 
-            <Grid size={{ xs: 12, lg: 6 }}>
+            {/* <Grid size={{ xs: 12, lg: 6 }}>
               <VisitorStatistics />
             </Grid>
 
             <Grid size={{ xs: 12, lg: 6 }}>
-              {/* <TopVisitingPurposeChart /> */}
+   
               <VisitorFluctuationChart />
-            </Grid>
+            </Grid> */}
 
             <Grid size={{ xs: 12, lg: 12 }}>
               <LastVisitsCard

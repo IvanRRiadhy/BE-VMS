@@ -193,7 +193,7 @@ export default function VisitorDetailDialog({ open, onClose, visitor }: Props) {
             />
 
             <DetailItem
-              label="Site"
+              label="Location"
               value={visitor.site_place_name}
               icon={<IconMapPin size={18} />}
             />
@@ -209,11 +209,11 @@ export default function VisitorDetailDialog({ open, onClose, visitor }: Props) {
               icon={<IconCreditCard size={18} />}
             />
 
-            <DetailItem
+            {/* <DetailItem
               label="Identity ID"
               value={visitor.visitor_identity_id}
               icon={<IconCreditCard size={18} />}
-            />
+            /> */}
 
             <DetailItem label="Email" value={visitor.visitor_email} icon={<IconMail size={18} />} />
 
@@ -370,7 +370,7 @@ export default function VisitorDetailDialog({ open, onClose, visitor }: Props) {
               value={parking?.parking_slot || '-'}
               icon={<IconSquareRounded size={18} />}
             />
-{/* 
+            {/* 
             <DetailItem
               label="Parking Access"
               value={parking?.visitor_give_access || '-'}

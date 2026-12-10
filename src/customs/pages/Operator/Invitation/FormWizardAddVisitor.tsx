@@ -831,9 +831,9 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
                       return { ...field, answer_text: scan.data.name ?? '' };
                     }
 
-                    if (field.remarks === 'indentity_id') {
-                      return { ...field, answer_text: scan.data.indentity_id ?? '' };
-                    }
+                    // if (field.remarks === 'indentity_id') {
+                    //   return { ...field, answer_text: scan.data.indentity_id ?? '' };
+                    // }
 
                     if (field.remarks === 'gender') {
                       let g = '2';
@@ -876,7 +876,7 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
         'email',
         'phone',
         'organization',
-        'indentity_id',
+        // 'indentity_id',
         'gender',
         'employee',
       ];
@@ -918,7 +918,7 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
       phone: v.phone,
       // organization: typeof v.organization === 'object' ? v.organization.name : v.organization,
       organization: v.Organization?.name ?? v.organization.name ?? v.organization ?? '',
-      indentity_id: v.identity_id,
+      // indentity_id: v.identity_id,
       gender: genderValue,
       employee: v.id,
     };
@@ -973,7 +973,7 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
       'email',
       'phone',
       'organization',
-      'indentity_id',
+      // 'indentity_id',
       'gender',
       'employee',
     ];
@@ -1015,7 +1015,7 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
       email: v.email,
       phone: v.phone,
       organization: isEmployee ? v.Organization?.name || '' : v.organization || '',
-      indentity_id: v.identity_id,
+      // indentity_id: v.identity_id,
       gender: genderValue,
       employee: v.id,
     };
@@ -3672,12 +3672,12 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
                                               '',
                                           };
 
-                                        case 'identity_id':
-                                        case 'indentity_id':
-                                          return {
-                                            ...item,
-                                            answer_text: selected?.identity_id || '',
-                                          };
+                                        // case 'identity_id':
+                                        // case 'indentity_id':
+                                        //   return {
+                                        //     ...item,
+                                        //     answer_text: selected?.identity_id || '',
+                                        //   };
 
                                         default:
                                           return item;

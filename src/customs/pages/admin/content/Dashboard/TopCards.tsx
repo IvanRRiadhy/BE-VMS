@@ -39,12 +39,29 @@ const TopCards = ({ items = [], size }: any) => {
   const [normalizedData, setNormalizedData] = useState<
     { Date: string; StatusMap: Record<string, number> }[]
   >([]);
+  // const normalizeCollection = (collection: any[]) => {
+  //   return collection.map((day) => {
+  //     const grouped: Record<string, number> = {};
+
+  //     (day.Status || []).forEach((item: any) => {
+  //       const key = item.visitor_status.trim();
+  //       grouped[key] = (grouped[key] || 0) + Number(item.Count || 0);
+  //     });
+
+  //     return {
+  //       Date: day.date ? day.date.split('T')[0] : '',
+  //       StatusMap: grouped,
+  //     };
+  //   });
+  // };
+
   const normalizeCollection = (collection: any[]) => {
     return collection.map((day) => {
       const grouped: Record<string, number> = {};
 
-      (day.Status || []).forEach((item: any) => {
-        const key = item.visitor_status.trim();
+      (day.status || []).forEach((item: any) => {
+        const key = normalizeStatusKey(item.visitor_status);
+
         grouped[key] = (grouped[key] || 0) + Number(item.Count || 0);
       });
 
@@ -77,19 +94,25 @@ const TopCards = ({ items = [], size }: any) => {
         const currentTotals: Record<string, number> = {};
         const previousTotals: Record<string, number> = {};
 
+        const currentStartStr = formatLocalDate(currentStart);
+        const currentEndStr = formatLocalDate(currentEnd);
+
+        const previousStartStr = formatLocalDate(previousStart);
+        const previousEndStr = formatLocalDate(previousEnd);
+
         collection.forEach((day) => {
-          const dayDate = new Date(day.date);
+          const dayDate = String(day.date ?? '').slice(0, 10);
 
-          // day.Status.forEach((item) => {
           (day.status || []).forEach((item) => {
-            const key = item.visitor_status.trim().toLowerCase();
+            const key = normalizeStatusKey(item.visitor_status);
+            const count = Number(item.Count || 0);
 
-            if (dayDate >= currentStart && dayDate <= currentEnd) {
-              currentTotals[key] = (currentTotals[key] || 0) + item.Count;
+            if (dayDate >= currentStartStr && dayDate <= currentEndStr) {
+              currentTotals[key] = (currentTotals[key] || 0) + count;
             }
 
-            if (dayDate >= previousStart && dayDate <= previousEnd) {
-              previousTotals[key] = (previousTotals[key] || 0) + item.Count;
+            if (dayDate >= previousStartStr && dayDate <= previousEndStr) {
+              previousTotals[key] = (previousTotals[key] || 0) + count;
             }
           });
         });
@@ -203,7 +226,7 @@ const TopCards = ({ items = [], size }: any) => {
   };
 
   const getColorByTitle = (title: string) => {
-    switch (title.toLowerCase()) {
+    switch (normalizeStatusKey(title)) {
       case 'checkin':
         return '#16A765';
       case 'checkout':
@@ -237,7 +260,11 @@ const TopCards = ({ items = [], size }: any) => {
         return '#F3F4F6';
     }
   };
-
+  const normalizeStatusKey = (value: string) =>
+    String(value ?? '')
+      .trim()
+      .toLowerCase()
+      .replace(/[\s_-]/g, '');
   return (
     <Grid container spacing={2}>
       {Array.isArray(items) &&
@@ -245,7 +272,8 @@ const TopCards = ({ items = [], size }: any) => {
           if (!card?.key) return null;
 
           // const key = String(card.key);
-          const key = String(card.key).toLowerCase();
+          // const key = String(card.key).toLowerCase();
+          const key = normalizeStatusKey(card.key);
           const change = getPercentageChange(key);
           const baseColor = getColorByKey(key);
           return (
@@ -264,37 +292,37 @@ const TopCards = ({ items = [], size }: any) => {
                   overflow: 'hidden',
                 }}
               >
-                <Box width="100%">
-                  <Box display="flex" alignItems="center" justifyContent="flex-start" mb={1.5} gap={2}>
-                    <Box
-                      sx={{
-                        backgroundColor: getColorByTitle(card.title),
-                        color: '#fff',
-                        borderRadius: '50%',
-                        p: 1.5,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      {card.icon}
-                    </Box>
-                    <Box display={'flex'} flexDirection={'column'} gap={0.5}>
-                      <Typography
-                        variant="h5"
-                        fontWeight={600}
-                        sx={{ textTransform: 'capitalize' }}
-                      >
-                        {t(card.title)}
-                      </Typography>
-
-                      <Typography variant="h3" fontWeight={700}>
-                        {statsToday?.[key] ?? 0}
-                      </Typography>
-                    </Box>
+                {/* <Box width="100%"> */}
+                <Box display="flex" alignItems="center" justifyContent="flex-start" mb={0} gap={2} height={'100%'}>
+                  <Box
+                    sx={{
+                      backgroundColor: getColorByTitle(card.title),
+                      color: '#fff',
+                      borderRadius: '50%',
+                      p: 1.5,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                  >
+                    {card.icon}
                   </Box>
+                  <Box display={'flex'} flexDirection={'column'} gap={0.5}>
+                    <Typography
+                      variant="h5"
+                      fontWeight={600}
+                      sx={{ textTransform: 'capitalize' }}
+                    >
+                      {t(card.title)}
+                    </Typography>
 
-                  <Typography
+                    <Typography variant="h3" fontWeight={700}>
+                      {statsToday?.[key] ?? 0}
+                    </Typography>
+                  </Box>
+                </Box>
+
+                {/* <Typography
                     variant="caption"
                     sx={{
                       display: 'flex',
@@ -317,9 +345,9 @@ const TopCards = ({ items = [], size }: any) => {
                         from last 7 days
                       </Box>
                     )}
-                  </Typography>
+                  </Typography> */}
 
-                  {/* <Box
+                {/* <Box
                     sx={{
                       position: 'absolute',
                       bottom: -20,
@@ -339,7 +367,7 @@ const TopCards = ({ items = [], size }: any) => {
                       />
                     )}
                   </Box> */}
-                </Box>
+                {/* </Box> */}
               </CardContent>
             </Grid>
           );

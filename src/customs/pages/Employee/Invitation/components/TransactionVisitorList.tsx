@@ -14,6 +14,7 @@ import { IconFilterFilled } from '@tabler/icons-react';
 import { IconSearch } from '@tabler/icons-react';
 import CustomTextField from 'src/components/forms/theme-elements/CustomTextField';
 import TransactionSearch from './ui/TransactionSearch';
+import { useTranslation } from 'react-i18next';
 
 type TransactionVisitorListProps = {
   mdUp: boolean;
@@ -56,6 +57,7 @@ const TransactionVisitorList = ({
   handleAdd,
   handleRefresh,
 }: TransactionVisitorListProps) => {
+  const { t } = useTranslation();
   return (
     <Box
       sx={{
@@ -68,7 +70,7 @@ const TransactionVisitorList = ({
       }}
     >
       <Box display="flex" alignItems="center" justifyContent="space-between" mb={2}>
-        <Typography variant="h5">Transaction Visitor</Typography>
+        <Typography variant="h5">{t("invitation")}  </Typography>
         <Tooltip title="Refresh Transaction" arrow>
           <IconButton
             onClick={handleRefresh}
@@ -97,99 +99,99 @@ const TransactionVisitorList = ({
 
       {loading
         ? Array.from({ length: 10 }).map((_, i) => (
-            <Box
-              key={i}
-              sx={{
-                backgroundColor: '#f5f5f5',
-                borderRadius: 2,
-                p: 1.5,
-                mb: 1,
-              }}
-            >
-              <Skeleton variant="text" width="60%" height={24} />
-              <Skeleton variant="text" width="40%" height={20} />
-            </Box>
-          ))
+          <Box
+            key={i}
+            sx={{
+              backgroundColor: '#f5f5f5',
+              borderRadius: 2,
+              p: 1.5,
+              mb: 1,
+            }}
+          >
+            <Skeleton variant="text" width="60%" height={24} />
+            <Skeleton variant="text" width="40%" height={20} />
+          </Box>
+        ))
         : filteredVisitors.map((group) => (
-            <Box
-              key={group.id}
-              sx={{
-                backgroundColor: selectedGroup?.id === group.id ? '#e3f2fd' : '#fff',
-                border: '1px solid',
-                borderColor: selectedGroup?.id === group.id ? '#90caf9' : '#e0e7ef',
-                borderLeft: selectedGroup?.id === group.id ? '4px solid #1976d2' : '',
-                borderRadius: 2,
-                p: 1.5,
-                cursor: 'pointer',
-                mb: 1,
-                transition: 'all 0.2s ease',
-                '&:hover': {
-                  backgroundColor: selectedGroup?.id === group.id ? '#e3f2fd' : '#f5f9ff',
-                },
-              }}
-              onClick={() => {
-                setSelectedGroup(group);
-                setSelectedGroupId(group.id);
-              }}
-            >
-              <Typography fontWeight="bold" variant="h6">
-                {group.agenda}
-              </Typography>
+          <Box
+            key={group.id}
+            sx={{
+              backgroundColor: selectedGroup?.id === group.id ? '#e3f2fd' : '#fff',
+              border: '1px solid',
+              borderColor: selectedGroup?.id === group.id ? '#90caf9' : '#e0e7ef',
+              borderLeft: selectedGroup?.id === group.id ? '4px solid #1976d2' : '',
+              borderRadius: 2,
+              p: 1.5,
+              cursor: 'pointer',
+              mb: 1,
+              transition: 'all 0.2s ease',
+              '&:hover': {
+                backgroundColor: selectedGroup?.id === group.id ? '#e3f2fd' : '#f5f9ff',
+              },
+            }}
+            onClick={() => {
+              setSelectedGroup(group);
+              setSelectedGroupId(group.id);
+            }}
+          >
+            <Typography fontWeight="bold" variant="h6">
+              {group.agenda}
+            </Typography>
 
-              <Box display="flex" justifyContent="space-between" mt={0.5}>
-                <Typography>{group.visitor_type}</Typography>
-                <Typography>{group.host_name}</Typography>
-              </Box>
-              <Stack spacing={0.75} sx={{ mt: 1 }}>
-                <Stack direction="row" alignItems="center" spacing={1}>
-                  <IconCalendarEvent size={18} color="#1976d2" stroke={1.8} />
-                  <Typography variant="body1" color="text.secondary">
-                    Start: {group.visitor_period_start}
-                  </Typography>
-                </Stack>
-
-                <Stack direction="row" alignItems="center" spacing={1}>
-                  <IconCalendarTime size={18} color="#1976d2" stroke={1.8} />
-                  <Typography variant="body1" color="text.secondary">
-                    End: {group.visitor_period_end}
-                  </Typography>
-                </Stack>
+            <Box display="flex" justifyContent="space-between" mt={0.5}>
+              <Typography>{group.visitor_type}</Typography>
+              <Typography>{group.host_name}</Typography>
+            </Box>
+            <Stack spacing={0.75} sx={{ mt: 1 }}>
+              <Stack direction="row" alignItems="center" spacing={1}>
+                <IconCalendarEvent size={18} color="#1976d2" stroke={1.8} />
+                <Typography variant="body1" color="text.secondary">
+                  Start: {group.visitor_period_start}
+                </Typography>
               </Stack>
-              {group.invited_by === profile?.user_id &&
-                group.transaction_status !== 'Canceled' &&
-                group.transaction_status !== 'Expired' && (
-                  <Box display="flex" justifyContent="flex-end" alignItems="center" gap={1} mt={1}>
-                    <Tooltip title="Add" arrow>
-                      <IconButton
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleAdd(group);
-                        }}
-                        sx={{
-                          bgcolor: 'primary.main',
-                          color: 'white',
-                          '&:hover': {
-                            bgcolor: 'primary.dark',
-                          },
-                        }}
-                      >
-                        <IconPlus size={20} />
-                      </IconButton>
-                    </Tooltip>
-                    <Button
-                      variant="contained"
-                      color="error"
+
+              <Stack direction="row" alignItems="center" spacing={1}>
+                <IconCalendarTime size={18} color="#1976d2" stroke={1.8} />
+                <Typography variant="body1" color="text.secondary">
+                  End: {group.visitor_period_end}
+                </Typography>
+              </Stack>
+            </Stack>
+            {group.invited_by === profile?.user_id &&
+              group.transaction_status !== 'Canceled' &&
+              group.transaction_status !== 'Expired' && (
+                <Box display="flex" justifyContent="flex-end" alignItems="center" gap={1} mt={1}>
+                  <Tooltip title="Add" arrow>
+                    <IconButton
                       onClick={(e) => {
                         e.stopPropagation();
-                        handleCancel(group.id);
+                        handleAdd(group);
+                      }}
+                      sx={{
+                        bgcolor: 'primary.main',
+                        color: 'white',
+                        '&:hover': {
+                          bgcolor: 'primary.dark',
+                        },
                       }}
                     >
-                      Cancel
-                    </Button>
-                  </Box>
-                )}
-            </Box>
-          ))}
+                      <IconPlus size={20} />
+                    </IconButton>
+                  </Tooltip>
+                  <Button
+                    variant="contained"
+                    color="error"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleCancel(group.id);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                </Box>
+              )}
+          </Box>
+        ))}
 
       {hasMore && (
         <Box display="flex" justifyContent="center" mt={2}>

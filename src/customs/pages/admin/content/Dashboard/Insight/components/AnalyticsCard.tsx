@@ -52,7 +52,7 @@ export const AnalyticsPanel = ({ title, icon, children, sx = {} }: PanelProps) =
   >
     {title && (
       <Stack direction="row" alignItems="center" spacing={1} mb={1.5}>
-        {icon && (
+        {/* {icon && (
           <Box
             sx={{
               color: '#425b91',
@@ -62,7 +62,7 @@ export const AnalyticsPanel = ({ title, icon, children, sx = {} }: PanelProps) =
           >
             {icon}
           </Box>
-        )}
+        )} */}
 
         <Typography fontWeight={750} fontSize={15.5} color="#172033">
           {title}
@@ -80,7 +80,7 @@ interface StatCardProps {
     value: string;
     change: string;
     note?: string;
-    icon: string;
+    icon: React.ReactNode;
     color: string;
   };
 }
@@ -90,7 +90,7 @@ export const StatCard = ({ item }: StatCardProps) => (
     elevation={0}
     sx={{
       height: '100%',
-      p: 1.5,
+      p: 2,
       display: 'flex',
       alignItems: 'center',
       gap: 1.3,
@@ -108,11 +108,11 @@ export const StatCard = ({ item }: StatCardProps) => (
         '& svg': { fontSize: 32 },
       }}
     >
-      {iconMap[item.icon]}
+      {item.icon}
     </Box>
 
     <Box minWidth={0} flex={1}>
-      <Typography fontSize={11.5} fontWeight={650} color="#344054" noWrap>
+      <Typography fontSize={13} fontWeight={650} color="#344054" noWrap>
         {item.title}
       </Typography>
 
@@ -120,13 +120,13 @@ export const StatCard = ({ item }: StatCardProps) => (
         <Typography fontSize={22} lineHeight={1.3} fontWeight={800} color="#111827">
           {item.value}
         </Typography>
-        <Typography
+        {/* <Typography
           fontSize={10.5}
           fontWeight={750}
           color={Number(item.change) < 0 ? '#d7353e' : '#168344'}
         >
           {Number(item.change) < 0 ? '▼' : '▲'} {item.change}
-        </Typography>
+        </Typography> */}
       </Stack>
 
       {item.note && (
@@ -220,7 +220,7 @@ export const VehicleList = ({ data }: { data: any[] }) => (
   <Stack spacing={0.8}>
     {data.map((item) => (
       <Stack key={item.name} direction="row" alignItems="center" spacing={1}>
-        <Box
+        {/* <Box
           sx={{
             color: '#52658a',
             display: 'flex',
@@ -228,7 +228,7 @@ export const VehicleList = ({ data }: { data: any[] }) => (
           }}
         >
           {iconMap[item.icon]}
-        </Box>
+        </Box> */}
 
         <Typography fontSize={11.5} flex={1}>
           {item.name}

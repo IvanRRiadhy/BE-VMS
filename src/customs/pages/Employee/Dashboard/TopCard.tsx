@@ -170,7 +170,7 @@ const TopCard = ({ items = [], size, refreshKey, }: TopCardProps) => {
                 </Box>
 
                 {/* Description */}
-                <Typography
+                {/* <Typography
                   sx={{
                     mt: 0.5,
                     fontSize: 10.5,
@@ -182,7 +182,7 @@ const TopCard = ({ items = [], size, refreshKey, }: TopCardProps) => {
                   }}
                 >
                   {card.description}
-                </Typography>
+                </Typography> */}
               </Box>
 
               {/* Arrow */}

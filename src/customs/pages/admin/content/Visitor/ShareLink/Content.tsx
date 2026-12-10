@@ -62,13 +62,13 @@ const Content = () => {
 
   const cards = [
     {
-      title: 'Total Share Link',
+      title: 'Total ' + t("linkInvitation"),
       icon: IconLink,
       subTitle: `${totalFilterRecords}`,
       color: 'none',
     },
     {
-      title: t('shareLink'),
+      title: t('createShareLink'),
       icon: IconLink,
       subTitle: iconAdd,
       subTitleSetting: 'image',
@@ -244,7 +244,7 @@ const Content = () => {
       itemDataCustomNavListing={AdminNavListingData}
       itemDataCustomSidebarItems={AdminCustomSidebarItemsData}
     >
-      <Container title="Share Link" description="Manage Share Link">
+      <Container title={t("navigation.shareLink")} description="Manage Share Link">
         <Box>
           <Grid container spacing={3}>
             <Grid size={{ xs: 12, lg: 12 }}>

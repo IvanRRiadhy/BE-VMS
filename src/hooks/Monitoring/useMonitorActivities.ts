@@ -39,7 +39,6 @@ export const useMonitorActivities = ({
       username,
       password,
       protocolVersion: 4,
-      protocol: 'ws',
       reconnectPeriod: 1000,
       clean: true,
       connectTimeout: 30 * 1000,

@@ -70,7 +70,7 @@ const FormApprove: React.FC<FormApproveProps> = ({
   const roleOptions = [
     { label: 'Host', value: 'Host' },
     // { label: 'User', value: 'User' },
-    { label: 'Manager', value: 'Manager' },
+    // { label: 'Manager', value: 'Manager' },
     { label: 'PIC', value: 'PIC' },
   ];
   const [expanded, setExpanded] = useState<string[]>([]);
@@ -610,7 +610,7 @@ const FormApprove: React.FC<FormApproveProps> = ({
                 + AND
               </Button>
 
-              <Button
+              {/* <Button
                 size="small"
                 variant="contained"
                 color="secondary"
@@ -620,7 +620,7 @@ const FormApprove: React.FC<FormApproveProps> = ({
                 }}
               >
                 + OR
-              </Button>
+              </Button> */}
 
               <IconTrash
                 size={20}
