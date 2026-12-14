@@ -40,6 +40,7 @@ const VisitorQRCodeDialog = ({
     const invitationCode = String(
         visitor?.invitation_code ?? '',
     ).trim();
+    const visitorNumber = String(visitor?.visitor_number ?? '');
 
     const handleDownload = async () => {
         if (!cardRef.current || !invitationCode || isGenerating) return;
@@ -319,7 +320,7 @@ const VisitorQRCodeDialog = ({
                             >
                                 {invitationCode ? (
                                     <QRCode
-                                        value={invitationCode}
+                                        value={visitorNumber}
                                         size={174}
                                         level="H"
                                         bgColor="#FFFFFF"

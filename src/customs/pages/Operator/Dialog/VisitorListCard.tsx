@@ -296,7 +296,7 @@ const VisitorListCard: React.FC<VisitorListCardProps> = ({
           </Box>
           <Box display="flex" alignItems="center" gap={0.5}>
             {/* Online Indicator */}
-            <Box
+            {/* <Box
               display="flex"
               alignItems="center"
               gap={0.7}
@@ -365,7 +365,7 @@ const VisitorListCard: React.FC<VisitorListCardProps> = ({
               >
                 {isWebSocketOnline ? 'Online' : 'Offline'}
               </Typography>
-            </Box>
+            </Box> */}
             <Tooltip title="Clear data information">
               <Button
                 variant="outlined"

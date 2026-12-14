@@ -171,7 +171,10 @@ const Approval = () => {
       // await refetch();
       await fetchGroupDetail();
       setOpenDialog(false);
+      setSelectedRows([]);
+      setTriggerCheckAll(false);
       return true;
+
     } catch (error: any) {
       showSwal('error', error.response.data.msg || 'Failed action approval.');
       throw error;

@@ -1194,6 +1194,7 @@ const Honeywell = ({ id, integrationName }: { id: string; integrationName: strin
                   isHaveConnection={true}
                   onCheckConnection={handleCheckConnection}
                   isHaveBooleanSwitch={true}
+                  isNoActionTableHead
                   onBatchEdit={handleEditBatch}
                   onBooleanSwitchChange={handleBooleanSwitchChange}
                   isHaveHeader={true}

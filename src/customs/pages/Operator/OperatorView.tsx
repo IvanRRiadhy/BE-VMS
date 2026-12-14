@@ -1657,9 +1657,7 @@ const OperatorView = () => {
         queryKey: ['upcoming-purpose'],
       });
 
-      // =========================================================
-      // REFETCH VISITOR FROM API
-      // =========================================================
+
       const invitationId = invitationCode?.[0]?.id;
 
       if (invitationId) {
@@ -1672,10 +1670,9 @@ const OperatorView = () => {
         setSelectedVisitors(previousSelected);
         setSelectedVisitorId(previousSelectedId);
       }
+      await liveVisitorQuery.refetch();
+      await upcomingPurposeQuery.refetch();
 
-      // =========================================================
-      // SUCCESS
-      // =========================================================
       showSwal('success', `Successfully ${successActionLabel[action] ?? action}`);
     } catch (e: any) {
       const message =

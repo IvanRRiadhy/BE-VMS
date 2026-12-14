@@ -301,7 +301,7 @@
   "approval_workflow_rule_2": "Hanya satu kondisi Final yang diperbolehkan dalam setiap workflow, kecuali beberapa kondisi Final dalam grup OR yang sama, yang dianggap sebagai satu kondisi Final.",
   "approval_workflow_rule_3": "Kondisi Final harus menjadi kondisi terakhir dalam grupnya dan memiliki Step Order tertinggi.",
   "approval_workflow_rule_4": "Kondisi Final tidak boleh memiliki kondisi turunan (child conditions).",
-  "approval_workflow_rule_5": "Pastikan semua kondisi mengikuti urutan logika yang benar (AND/OR).",
+  "approval_workflow_rule_5": "Pastikan semua kondisi mengikuti urutan logika yang benar (AND).",
   "selfie_guidelines_title": "Panduan Foto Selfie",
   "selfie_guideline_face": "Pastikan seluruh wajah terlihat jelas.",
   "selfie_guideline_glasses": "Lepaskan kacamata dan aksesori yang menutupi wajah.",

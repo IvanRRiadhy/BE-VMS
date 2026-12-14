@@ -392,8 +392,10 @@ const VisitorBulkQRCodeDialog = ({
                 >
                     {visitors.map((visitor, index) => {
                         const invitationCode = String(
-                            visitor?.invitation_code ?? '',
+                            visitor?.visitor_number ?? '',
                         ).trim();
+
+                        const visitorNumber = String(visitor?.visitor_number ?? '')
 
                         return (
                             <Box
@@ -588,7 +590,7 @@ const VisitorBulkQRCodeDialog = ({
                                     >
                                         {invitationCode ? (
                                             <QRCode
-                                                value={invitationCode}
+                                                value={visitorNumber}
                                                 size={174}
                                                 level="H"
                                                 bgColor="#FFFFFF"

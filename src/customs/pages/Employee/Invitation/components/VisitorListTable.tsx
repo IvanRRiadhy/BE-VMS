@@ -232,8 +232,8 @@ export default function VisitorListTable({
                       >
                         <MenuItem value="all">All</MenuItem>
                         <MenuItem value="Preregis">Preregis</MenuItem>
-                        <MenuItem value="Check In">Check In</MenuItem>
-                        <MenuItem value="Check Out">Check Out</MenuItem>
+                        <MenuItem value="Checkin">Check In</MenuItem>
+                        <MenuItem value="Checkout">Check Out</MenuItem>
                         <MenuItem value="Waiting">Waiting</MenuItem>
                         <MenuItem value="Available">Available</MenuItem>
                       </CustomSelect>

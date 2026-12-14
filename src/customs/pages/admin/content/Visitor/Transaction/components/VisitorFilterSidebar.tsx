@@ -376,7 +376,7 @@ const VisitorFilterSidebar = ({
       {isAdmin && (
         <Box sx={{ mb: 2 }}>
           <Typography fontSize={14} fontWeight={700} mb={1}>
-            Satuan Kerja (Satker)
+            User
           </Typography>
 
           <TextField
