@@ -101,6 +101,7 @@ export const useApprovalPagination = ({ rowsPerPage, search, sortDir, filters }:
           approval_status: item.approval_status,
           current_step: item.current_step,
           visitor_period_start: formatDateTime(item.visitor_period_start),
+          transaction_status: item.transaction_status,
           visitor_period_end:
             item.visitor_period_end === '9999-01-01T00:00:00'
               ? '-'

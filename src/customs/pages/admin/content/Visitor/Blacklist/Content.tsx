@@ -45,7 +45,7 @@ const Content = () => {
     data?.collection.map((item: any) => ({
       id: item.id,
       name: item.visitor.name || '-',
-      indentity_id: item.visitor.identity_id || '-',
+      // indentity_id: item.visitor.identity_id || '-',
       email: item.visitor.email || '-',
       phone: item.visitor.phone || '-',
       reason: item.reason || '-',

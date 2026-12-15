@@ -141,6 +141,7 @@ const Approval = () => {
     id: string,
     action: 'Approve' | 'Reject',
     isFinal = false,
+    showNotification = true,
   ) => {
     try {
       if (action === 'Reject' || isFinal) {
@@ -152,7 +153,7 @@ const Approval = () => {
           icon: 'warning',
           reverseButtons: true,
           showCancelButton: true,
-          confirmButtonText: isFinal ? 'Yes' : 'Yes',
+          confirmButtonText: 'Yes',
           cancelButtonText: 'Cancel',
           confirmButtonColor: isFinal ? '#2e7d32' : '#f44336',
           customClass: {
@@ -161,22 +162,33 @@ const Approval = () => {
           },
         });
 
-        if (!confirm.isConfirmed) return;
+        if (!confirm.isConfirmed) return false;
       }
 
-      if (action === 'Approve') await approveMutation.mutateAsync(id);
-      if (action === 'Reject') await rejectMutation.mutateAsync(id);
+      if (action === 'Approve') {
+        await approveMutation.mutateAsync(id);
+      } else {
+        await rejectMutation.mutateAsync(id);
+      }
 
-      showSwal('success', `Successfully ${action === 'Approve' ? 'approve' : 'reject'} approval. `);
-      // await refetch();
+      if (showNotification) {
+        showSwal(
+          'success',
+          `Successfully ${action === 'Approve' ? 'approve' : 'reject'} approval.`,
+        );
+      }
+
       await fetchGroupDetail();
       setOpenDialog(false);
       setSelectedRows([]);
       setTriggerCheckAll(false);
-      return true;
 
+      return true;
     } catch (error: any) {
-      showSwal('error', error.response.data.msg || 'Failed action approval.');
+      showSwal(
+        'error',
+        error?.response?.data?.msg || 'Failed action approval.',
+      );
       throw error;
     }
   };
@@ -284,16 +296,30 @@ const Approval = () => {
   ) => {
     e.stopPropagation();
 
+    if (
+      group.is_reviewer !== true &&
+      group.is_final !== true
+    ) {
+      await handleActionApproval(
+        group.approval_ticket_id,
+        action,
+      );
+      return;
+    }
+
     if (action === 'Reject') {
       await handleActionApproval(group.approval_ticket_id, 'Reject');
       return;
     }
 
-    if (group.is_final === true) {
-      await handleActionApproval(group.approval_ticket_id, 'Approve', true);
+    if (group.is_final === true && group.is_reviewer !== true) {
+      await handleActionApproval(
+        group.approval_ticket_id,
+        'Approve',
+        true,
+      );
       return;
     }
-
     setSelectedGroup(group);
     setSelectedGroupId(group.approval_ticket_id);
     setSelectedId(group.approval_ticket_id);
@@ -304,9 +330,7 @@ const Approval = () => {
 
     try {
       const res = await getVisitorByTickedId(group.approval_ticket_id);
-
       const filteredVisitors = res.collection.filter((visitor: any) => visitor.is_host !== true);
-
       setGroupHeader(res.collection[0]);
       setGroupVisitors(filteredVisitors);
 

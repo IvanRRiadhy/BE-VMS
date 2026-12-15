@@ -25,6 +25,35 @@ export const getInsightSummary = async (
   }
 };
 
+// insight summary details
+export const getInsightSummaryDetails = async (
+  start_date: string,
+  end_date: string,
+  include_details: boolean = true,
+  tz?: string,
+  start?: number,
+  length?: number,
+  show_host: boolean = false,
+): Promise<any> => {
+  try {
+    const params = {
+      'start-date': start_date,
+      'end-date': end_date,
+      'include-details': include_details,
+      tz: tz,
+      start: start,
+      length: length,
+      'show-host': show_host,
+    };
+    const response = await axiosInstance.get('/dashboard/analytics/details', {
+      params,
+    });
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
 // Summary
 export const getSummaryCount = async (
   start_date: string,
@@ -76,6 +105,34 @@ export const getInsightSummaryEmployee = async (
       tz: tz,
     };
     const response = await axiosInstance.get('/dashboard-visitor/analytics', {
+      params,
+    });
+    return response.data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getInsightSummaryDetailsEmployee = async (
+  start_date: string,
+  end_date: string,
+  include_details: boolean = true,
+  tz?: string,
+  start?: number,
+  length?: number,
+  show_host: boolean = false,
+): Promise<any> => {
+  try {
+    const params = {
+      'start-date': start_date,
+      'end-date': end_date,
+      'include-details': include_details,
+      tz: tz,
+      start: start,
+      length: length,
+      'show-host': show_host,
+    };
+    const response = await axiosInstance.get('/dashboard-visitor/analytics/details', {
       params,
     });
     return response.data;

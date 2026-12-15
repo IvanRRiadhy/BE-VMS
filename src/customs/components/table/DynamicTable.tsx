@@ -470,7 +470,8 @@ function DynamicTableBase<
     'selfie image',
     'selfie_image',
     'trx_card_access_id',
-    'payload'
+    'payload',
+    'approval_actor_status'
   ];
 
   const isStickyColumn = (colName: string) => isStickyColumns.includes(colName);

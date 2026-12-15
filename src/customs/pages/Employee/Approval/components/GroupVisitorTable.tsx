@@ -199,7 +199,7 @@ const GroupVisitorTable = ({
               </TableRow>
 
               {groupDetailLoading ? (
-                Array.from({ length: 5}).map((_, index) => (
+                Array.from({ length: 5 }).map((_, index) => (
                   <TableRow key={`skeleton-${index}`}>
                     {Array.from({ length: 10 }).map((_, colIndex) => (
                       <TableCell key={colIndex}>

@@ -40,7 +40,7 @@ const InviteOrCreateLinkDialog = ({
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
       <DialogTitle>
-        Preregister Visitor
+        Invitation
         <IconButton
           aria-label="close"
           onClick={onClose}
@@ -92,7 +92,7 @@ const InviteOrCreateLinkDialog = ({
                   </Box>
 
                   <Typography variant="subtitle1" fontWeight={600} color="text.primary">
-                    Preregister Visitor
+                    Invitation
                   </Typography>
 
                   <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>

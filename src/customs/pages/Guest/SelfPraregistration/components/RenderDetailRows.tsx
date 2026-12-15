@@ -187,7 +187,6 @@ const RenderDetailRows = ({
   };
 
 
-
   const buildSiteTree = (
     sites: any[],
     parentId: string | null,
@@ -285,7 +284,6 @@ const RenderDetailRows = ({
 
           const stillHasCheckedSibling = siblingIds.some((id: string) => updated.includes(id));
 
-          // kalau tidak ada child aktif -> remove parent
           if (!stillHasCheckedSibling) {
             updated = updated.filter((id) => id !== node.parentId);
           }
@@ -789,7 +787,7 @@ const RenderDetailRows = ({
 
                           if (value) clearFieldError(key);
                         }}
-                        placeholder={'Enter your ' + item.long_display_text.toLowerCase()}
+                        placeholder={t("placeholder.enteryour") + " " + item.long_display_text.toLowerCase()}
                         inputProps={
                           (item.remarks || '').toLowerCase() === 'phone'
                             ? {
@@ -832,7 +830,7 @@ const RenderDetailRows = ({
                         placeholder={
                           item.remarks?.toLowerCase() === 'email'
                             ? 'Example: name@gmail.com'
-                            : 'Enter your ' + item.long_display_text.toLowerCase()
+                            : t("placeholder.enteryour") + " " + item.long_display_text.toLowerCase()
                         }
                         fullWidth
                         error={!!errorMessage}

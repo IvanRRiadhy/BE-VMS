@@ -8,15 +8,6 @@ import {
   Snackbar,
   Alert,
   Box,
-  Typography,
-  Card,
-  IconButton,
-  Dialog,
-  DialogTitle,
-  DialogContent,
-  DialogActions,
-  Button,
-  Chip,
 } from '@mui/material';
 
 import TopCard from './TopCard';
@@ -53,14 +44,11 @@ import VisitStatusCard from './components/VisitorStatusCard';
 import AccessPassPdf from './components/AccessPassPdf';
 import { getConfig } from 'src/config';
 import { useNavigate } from 'react-router';
-import { IconBellRinging, IconCalendarEvent, IconClock, IconX } from '@tabler/icons-react';
 import VisitTimeReminderDialog from './components/VisitTimeReminderDialog';
 
 const Dashboard = () => {
-  const [activeVisitData, setActiveVisitData] = useState<any[]>([]);
   const [openAccess, setOpenAccess] = useState(false);
   const [openInputInvitationCode, setOpenInputInvitationCode] = useState(false);
-  const [invitationCode, setInvitationCode] = useState('');
   const { accessPass = [], loading: loadingAccessPass } = useAccessPass();
   const [activePassIndex, setActivePassIndex] = useState(0);
   const handlePreviousPass = () => {

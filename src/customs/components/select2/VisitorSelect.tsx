@@ -9,6 +9,7 @@ import {
   getInvitationVisitor,
   getInvitationVisitorEmployee,
 } from 'src/customs/api/Admin/InvitationData';
+import { useTranslation } from 'react-i18next';
 type Visitor = {
   id: string;
   visitor_status: string;
@@ -144,6 +145,8 @@ const VisitorSelect: React.FC<Props> = ({ onSelect, isEmployee }) => {
     [],
   );
 
+  const { t } = useTranslation();
+
   const formatOptionLabel = ({ data }: OptionType) => {
     const imageUrl = data.faceimage || '';
 
@@ -220,8 +223,8 @@ const VisitorSelect: React.FC<Props> = ({ onSelect, isEmployee }) => {
         onSelect(option ? (option as any).data : null);
       }}
       value={selectedOption}
-      placeholder={isEmployee ? 'Search Employee' : 'Search Visitor'}
-      noOptionsMessage={() => (isEmployee ? 'No employee found' : 'No visitor found')}
+      placeholder={isEmployee ? 'Search Employee' : t("searchVisitor")}
+      noOptionsMessage={() => (isEmployee ? 'No employee found' : t("notfoundVisitor"))}
       formatOptionLabel={formatOptionLabel}
       isClearable
       menuPortalTarget={document.body}

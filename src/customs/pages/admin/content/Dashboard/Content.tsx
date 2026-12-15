@@ -28,8 +28,6 @@ import {
 import Calendar from 'src/customs/components/calendar/Calendar';
 import { useDispatch, useSelector } from 'react-redux';
 import { setDateRange } from 'src/store/apps/Daterange/dateRangeSlice';
-import { getTodayPraregister } from 'src/customs/api/admin';
-import { formatDateTime } from 'src/utils/formatDatePeriodEnd';
 import { showSwal } from 'src/customs/components/alerts/alerts';
 import dayjs from 'dayjs';
 import { useProfile } from 'src/hooks/Profile/useProfile';
@@ -38,7 +36,6 @@ import { useTranslation } from 'react-i18next';
 const Content = () => {
   const dispatch = useDispatch();
   const { startDate, endDate } = useSelector((state: any) => state.dateRange);
-  const [dataPraregist, setDataPraregist] = useState<any[]>([]);
   const exportRef = useRef<HTMLDivElement>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -51,7 +48,6 @@ const Content = () => {
   const CardItems = [
     { title: 'checkin', key: 'Checkin', icon: <IconLogin size={25} /> },
     { title: 'checkout', key: 'Checkout', icon: <IconLogout size={25} /> },
-    // { title: 'denied', key: 'Denied', icon: <IconX size={25} /> },
     { title: 'block', key: 'Block', icon: <IconCircleMinus size={25} /> },
     { title: 'waiting', key: 'waiting', icon: <IconHourglass size={25} /> },
     {

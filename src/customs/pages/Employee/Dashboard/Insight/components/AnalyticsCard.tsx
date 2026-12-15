@@ -16,6 +16,7 @@ import {
   Commute,
   TrendingUp,
 } from '@mui/icons-material';
+import { IconChevronRight } from '@tabler/icons-react';
 
 const iconMap: Record<string, React.ReactNode> = {
   person: <Person />,
@@ -85,12 +86,13 @@ interface StatCardProps {
   };
 }
 
-export const StatCard = ({ item }: StatCardProps) => (
+export const StatCard = ({ item, onClick }: any) => (
   <Card
     elevation={0}
+    onClick={onClick}
     sx={{
       height: '100%',
-      p: 3,
+      p: 2,
       display: 'flex',
       alignItems: 'center',
       gap: 1.3,
@@ -98,6 +100,15 @@ export const StatCard = ({ item }: StatCardProps) => (
       borderRadius: 2.5,
       boxShadow: '0 2px 8px rgba(25,45,80,.045)',
       minWidth: 0,
+      cursor: onClick ? 'pointer' : 'default',
+      transition: 'all .2s ease',
+      '&:hover': onClick
+        ? {
+          borderColor: 'primary.main',
+          boxShadow: '0 4px 14px rgba(25,45,80,.12)',
+          transform: 'translateY(-2px)',
+        }
+        : {},
     }}
   >
     <Box
@@ -112,7 +123,7 @@ export const StatCard = ({ item }: StatCardProps) => (
     </Box>
 
     <Box minWidth={0} flex={1}>
-      <Typography fontSize={11.5} fontWeight={650} color="#344054" noWrap>
+      <Typography fontSize={13} fontWeight={650} color="#344054" noWrap>
         {item.title}
       </Typography>
 
@@ -120,20 +131,26 @@ export const StatCard = ({ item }: StatCardProps) => (
         <Typography fontSize={22} lineHeight={1.3} fontWeight={800} color="#111827">
           {item.value}
         </Typography>
-
-        <Typography
-          fontSize={10.5}
-          fontWeight={750}
-          color={Number(item.change) < 0 ? '#d7353e' : '#168344'}
-        >
-          {Number(item.change) < 0 ? '▼' : '▲'} {item.change}
-        </Typography>
       </Stack>
 
       {item.note && (
         <Typography fontSize={10.5} color="#667085">
           {item.note}
         </Typography>
+      )}
+
+      {onClick && (
+        <Stack
+          direction="row"
+          alignItems="center"
+          spacing={0.4}
+          sx={{ mt: 0.7, color: 'primary.main' }}
+        >
+          <Typography fontSize={11} fontWeight={600}>
+            View details
+          </Typography>
+          <IconChevronRight size={13} />
+        </Stack>
       )}
     </Box>
   </Card>
@@ -221,7 +238,7 @@ export const VehicleList = ({ data }: { data: any[] }) => (
   <Stack spacing={0.8}>
     {data.map((item) => (
       <Stack key={item.name} direction="row" alignItems="center" spacing={1}>
-        <Box
+        {/* <Box
           sx={{
             color: '#52658a',
             display: 'flex',
@@ -229,8 +246,8 @@ export const VehicleList = ({ data }: { data: any[] }) => (
           }}
         >
           {iconMap[item.icon]}
-          {/* {item.icon} */}
-        </Box>
+
+        </Box> */}
 
         <Typography fontSize={11.5} flex={1}>
           {item.name}

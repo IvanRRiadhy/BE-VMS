@@ -81,7 +81,6 @@ const TransactionVisitorDetail = ({
   const [statusFilter, setStatusFilter] = useState('all');
 
   const rowsPerPage = 10;
-
   const debouncedSearch = useDebounce(search, 500);
 
   const filteredVisitors = useMemo(() => {
@@ -178,7 +177,7 @@ const TransactionVisitorDetail = ({
                       <Box display="flex" alignItems="center" gap={1}>
                         <CustomTextField
                           size="medium"
-                          placeholder="Search visitor name..."
+                          placeholder={t("search") + " " + t("visitor")}
                           value={search}
                           onChange={(e) => setSearch(e.target.value)}
                           InputProps={{

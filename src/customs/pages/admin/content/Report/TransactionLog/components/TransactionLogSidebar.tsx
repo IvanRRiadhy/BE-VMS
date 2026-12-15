@@ -26,6 +26,7 @@ import {
   IconReport,
   IconTrash,
 } from '@tabler/icons-react';
+import { useTranslation } from 'react-i18next';
 
 interface TransactionLogSidebarProps {
   formData: any;
@@ -68,6 +69,7 @@ const TransactionLogSidebar = ({
   onSave,
   onReset,
 }: TransactionLogSidebarProps) => {
+  const { t } = useTranslation();
   return (
     <Box
       sx={{
@@ -100,7 +102,7 @@ const TransactionLogSidebar = ({
             mb: 1,
           }}
         >
-          {!isFilterCollapsed && <Typography variant="h5">Report Invitation</Typography>}
+          {!isFilterCollapsed && <Typography variant="h5">{t("report")} {t("invitation")}</Typography>}
 
           <Tooltip title={isFilterCollapsed ? 'Show Sidebar' : 'Hide Sidebar'} arrow>
             <IconButton size="small" onClick={onToggleCollapse}>

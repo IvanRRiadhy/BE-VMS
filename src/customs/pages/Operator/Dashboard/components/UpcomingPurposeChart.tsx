@@ -80,7 +80,7 @@ export default function UpcomingPurposeChart({ data }: UpcomingPurposeChartProps
               py: 10,
             }}
           >
-            No data available
+            {t("no_visit_today")}
           </Typography>
         )}
       </CardContent>

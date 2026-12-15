@@ -15,6 +15,7 @@ import axiosInstance, { axiosInstance2, BASE_URL } from 'src/customs/api/interce
 import axios from 'axios';
 import PreviewImageDialog from '../Dialog/PreviewImageDialog';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface InvitationQrCardProps {
   invitationCode?: any;
@@ -81,6 +82,7 @@ const HostInformation = ({
     setSelectedTitle(title);
     setOpen(true);
   };
+  const { t } = useTranslation();
   return (
     <>
       <Card
@@ -99,7 +101,7 @@ const HostInformation = ({
         }}
         id="tour-host-info"
       >
-        <CardHeader title="Host Information" sx={{ pb: '0 !important', pt: '15px !important', px: '15px ' }} />
+        <CardHeader title={t("hostInformationTitle")} sx={{ pb: '0 !important', pt: '15px !important', px: '15px ' }} />
         {/* <Divider /> */}
         <CardContent
           sx={{

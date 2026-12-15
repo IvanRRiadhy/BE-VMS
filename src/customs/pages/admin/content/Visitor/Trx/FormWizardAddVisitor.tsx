@@ -1115,7 +1115,7 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
                   : undefined
               }
               placeholder={
-                'Enter your ' + (field.long_display_text?.toLowerCase() || field.remarks)
+                t("placeholder.enteryour") + (field.long_display_text?.toLowerCase() || field.remarks)
               }
               fullWidth
               sx={{ minWidth: 160, maxWidth: '100%' }}
@@ -1146,7 +1146,7 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
                 if (e.target.value) clearFieldError(errorKey);
               }}
               placeholder={
-                'Enter your ' + (field.long_display_text?.toLowerCase() || field.remarks)
+                t("placeholder.enteryour") + (field.long_display_text?.toLowerCase() || field.remarks)
               }
               fullWidth
               error={!!errorMessage}
@@ -1165,7 +1165,7 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
                 if (e.target.value) clearFieldError(errorKey);
               }}
               placeholder={
-                'Enter your ' + (field.long_display_text?.toLowerCase() || field.remarks)
+                t("placeholder.enteryour") + (field.long_display_text?.toLowerCase() || field.remarks)
               }
               fullWidth
               sx={{ minWidth: 160, maxWidth: '100%' }}
@@ -2568,7 +2568,7 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
           errors[key] = `${label} ${t('is_required')}`;
         }
         break;
-      case 2: // Email
+      case 1: // Email
         if (isEmptyText) {
           errors[key] = `${label} is required`;
           break;
@@ -3107,7 +3107,7 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
 
                         if (value) clearFieldError(key);
                       }}
-                      placeholder={'Enter your ' + item.long_display_text.toLowerCase()}
+                      placeholder={t("placeholder.enteryour") + " " + item.long_display_text.toLowerCase()}
                       inputProps={
                         (item.remarks || '').toLowerCase() === 'phone'
                           ? {
@@ -3132,7 +3132,7 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
                         onChange(originalIndex, 'answer_text', e.target.value);
                         if (e.target.value) clearFieldError(key);
                       }}
-                      placeholder={'Enter your ' + item.long_display_text.toLowerCase()}
+                      placeholder={t("placeholder.enteryour") + item.long_display_text.toLowerCase()}
                       fullWidth
                       error={!!errorMessage}
                       helperText={errorMessage}
@@ -3151,7 +3151,7 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
                       placeholder={
                         item.remarks?.toLowerCase() === 'email'
                           ? 'Example: name@gmail.com'
-                          : 'Enter your ' + item.long_display_text.toLowerCase()
+                          : t("placeholder.enteryour") + item.long_display_text.toLowerCase()
                       }
                       fullWidth
                       error={!!errorMessage}
@@ -5473,7 +5473,7 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
             }
 
             const agenda = String(field.answer_text ?? '').trim();
-     
+
             const cleanAgenda = agenda
               .replace(new RegExp(`\\s*-\\s*${visitorNameText}$`), '')
               .trim();

@@ -3,7 +3,12 @@ import { Box, Typography } from '@mui/material';
 import { getTopVisitors } from 'src/customs/api/admin';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
 
+dayjs.extend(utc);
+dayjs.extend(timezone);
 
 const Chart = lazy(() => import('react-apexcharts'));
 
@@ -14,14 +19,28 @@ const TopVisitor = () => {
   const { startDate, endDate } = useSelector((state: any) => state.dateRange);
   const theme = useSelector((state: any) => state.customizer.themeMode);
 
-  const start = startDate?.toISOString().split('T')[0];
-  const end = endDate?.toISOString().split('T')[0];
+  const userTimezone = dayjs.tz.guess();
 
+  const start = startDate
+    ? dayjs(startDate)
+      .tz(userTimezone)
+      .startOf('day')
+      .utc()
+      .toISOString()
+    : undefined;
+
+  const end = endDate
+    ? dayjs(endDate)
+      .tz(userTimezone)
+      .endOf('day')
+      .utc()
+      .toISOString()
+    : undefined;
   useEffect(() => {
     const fetchData = async () => {
-   
+
       try {
-        const res = await getTopVisitors( start, end);
+        const res = await getTopVisitors(start, end, userTimezone);
 
         const sliced = res.collection.slice(0, 5);
         setLabels(sliced.map((item: any) => item.name));
@@ -32,7 +51,7 @@ const TopVisitor = () => {
     };
 
     fetchData();
-  }, [ start, end]);
+  }, [start, end]);
 
   const options: ApexCharts.ApexOptions = {
     chart: {

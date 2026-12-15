@@ -35,7 +35,8 @@
   "placeholder": {
     "username": "Enter your username",
     "password": "Enter your password",
-    "captcha": "Enter CAPTCHA code"
+    "captcha": "Enter CAPTCHA code",
+    "enteryour": "Enter your"
   },
   "upcoming_visit_purpose": "Upcoming Visit Purpose",
   "total_upcoming_visitors": "Total Upcoming Visitors",
@@ -118,7 +119,12 @@
   "blacklist_visitor": "Blacklist Visitor",
   "no_visit_today": "No Visit data for today.",
   "report": "Report",
+  "result": "Result",
+  "summary": "Summary",
+  "report_result": "Report Result",
+  "selectReportToPreview": "Select a report from the left to preview details.",
   "search": "Search",
+  
   "evacuate": "Evacuate",
   "timeAccessSchedule": "Time Access Schedule",
   "searchTimeAccess": "Search Time Access",
@@ -182,8 +188,12 @@
     "parkingSlot": "Parking Slot",
     "parkingInstruction": "Please ensure your vehicle is parked in the assigned parking slot."
   },
+  "visitInformation": "Visit Information",
+  "cardInformation": "Card Information",
+  "visitorTracker": "Visitor Tracker",
   "noImage": "No Image",
   "searchVisitor": "Search Visitor",
+  "notfoundVisitor": "Visitor not found",
   "name": "Name",
   "code": "Code",
   "takePhoto": "Take Photo",
@@ -254,6 +264,7 @@
     "vehicleCapture": "Displays the visitor vehicle photo.",
     "alert": "Displays important information or alerts that require attention regarding the visitor."
   },
+  "hostInformationTitle": "Host Information",
   "hostInformation": "The host is the person in charge responsible for this visitor.",
   "agendaInformation": "The agenda is the purpose of the visitor's visit",
   "sitePlaceInformation": "The site place is the location where the visitor will be received, please select and check the appropriate site place.",
@@ -282,7 +293,7 @@
   "checkInboxOrSpam": "Please check your inbox or spam folder if you do not receive the email within a few minutes.",
   "backToLogin": "Back To Login",
   "welcomeBack": "Welcome Back",
-  "access_selection_description": "Choose an access type to proceed to the Visitor Management System.",
+  "access_selection_description": "Choose an access type to proceed to the login page.",
   "admin_access_description": "Access the system management.",
   "organization_access_description": "Access the system using a registered organizational account.",
   "visitorActivityOverview": "Overview of Visitor Activities",

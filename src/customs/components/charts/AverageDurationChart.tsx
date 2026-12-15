@@ -5,7 +5,12 @@ import { useSession } from 'src/customs/contexts/SessionContext';
 import { getAvarageDuration } from 'src/customs/api/admin';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
 
+dayjs.extend(utc);
+dayjs.extend(timezone);
 type PurposeData = {
   label: string;
   value: number;
@@ -18,14 +23,29 @@ const AvarageDurationChart = () => {
   const [avgMinutes, setAvgMinutes] = useState<number>(0);
   const { startDate, endDate } = useSelector((state: any) => state.dateRange);
 
-  const start = startDate?.toISOString().split('T')[0];
-  const end = endDate?.toISOString().split('T')[0];
+  const userTimezone = dayjs.tz.guess();
+
+  const start = startDate
+    ? dayjs(startDate)
+      .tz(userTimezone)
+      .startOf('day')
+      .utc()
+      .toISOString()
+    : undefined;
+
+  const end = endDate
+    ? dayjs(endDate)
+      .tz(userTimezone)
+      .endOf('day')
+      .utc()
+      .toISOString()
+    : undefined;
 
   useEffect(() => {
     const fetchData = async () => {
 
       try {
-        const res = await getAvarageDuration( start, end);
+        const res = await getAvarageDuration(start, end, userTimezone);
 
         if (Array.isArray(res?.collection)) {
           const buckets: Record<string, number> = {};
@@ -58,7 +78,7 @@ const AvarageDurationChart = () => {
     };
 
     fetchData();
-  }, [ start, end]);
+  }, [start, end]);
 
   return (
     <>

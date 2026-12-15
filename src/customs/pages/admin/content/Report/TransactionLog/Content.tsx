@@ -5,54 +5,12 @@ import {
   AdminCustomSidebarItemsData,
   AdminNavListingData,
 } from 'src/customs/components/header/navigation/AdminMenu';
-import {
-  Autocomplete,
-  Backdrop,
-  Button,
-  Card,
-  Checkbox,
-  Chip,
-  CircularProgress,
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  Divider,
-  FormControl,
-  FormControlLabel,
-  FormGroup,
-  Grid2 as Grid,
-  IconButton,
-  InputAdornment,
-  MenuItem,
-  Portal,
-  Skeleton,
-  TextField,
-  Tooltip,
-  Typography,
-} from '@mui/material';
 import CustomSelect from 'src/components/forms/theme-elements/CustomSelect';
 import { Box } from '@mui/system';
-import CustomFormLabel from 'src/components/forms/theme-elements/CustomFormLabel';
 import * as XLSX from 'xlsx';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
-
-import {
-  IconDeviceFloppy,
-  IconInfoCircle,
-  IconLayoutSidebarLeftCollapse,
-  IconLayoutSidebarRight,
-  IconLayoutSidebarRightCollapse,
-  IconPencil,
-  IconReport,
-  IconSearch,
-  IconTrash,
-  IconX,
-} from '@tabler/icons-react';
-import { DynamicTable } from 'src/customs/components/table/DynamicTable';
 import { Snackbar, Alert } from '@mui/material';
-import { Tabs, Tab } from '@mui/material';
-
 import { generateReport } from 'src/customs/api/admin';
 import { formatDateTime } from 'src/utils/formatDatePeriodEnd';
 import { showConfirmDelete, showSwal } from 'src/customs/components/alerts/alerts';
@@ -64,7 +22,6 @@ import {
   getReportVisitorTransactionDt,
   updateReportVisitorTransaction,
 } from 'src/customs/api/Admin/Report';
-import CustomTextField from 'src/components/forms/theme-elements/CustomTextField';
 import { useVisitorEmployees } from 'src/hooks/Employee/useVisitorEmployees';
 import GlobalBackdropLoading from 'src/customs/pages/Operator/Components/GlobalBackdrop';
 import { useTranslation } from 'react-i18next';

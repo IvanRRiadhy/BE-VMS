@@ -121,7 +121,7 @@ export default function ExpectedVisitorsCard() {
                     height: '100%',
                   }}
                 >
-                  No expected visitors
+                  {t("no_visit_today")}
                 </Typography>
               </TableCell>
             </TableRow>
@@ -130,10 +130,6 @@ export default function ExpectedVisitorsCard() {
               const visitorName = item.name || '-';
               const visitorType = item.visitor_type || '-';
               const hostName = item.host || '-';
-
-              // const time = item.visitor_period_start
-              //   ? dayjs(item.visitor_period_start).format('hh:mm A')
-              //   : '-';
               const selfieUrl = item.selfie_image
                 ? `${axiosInstance2.defaults.baseURL}/cdn${item.selfie_image}`
                 : undefined;

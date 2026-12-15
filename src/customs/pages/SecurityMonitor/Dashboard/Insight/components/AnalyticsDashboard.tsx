@@ -44,7 +44,7 @@ import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
 import { useQuery } from '@tanstack/react-query';
-import { exportDashboardInsight, getInsightSummary } from 'src/customs/api/Admin/Dashboard/insight';
+import { exportDashboardInsight, getInsightSummary, getInsightSummaryDetails } from 'src/customs/api/Admin/Dashboard/insight';
 import { useTranslation } from 'react-i18next';
 import { IconCalendar, IconChevronDown, IconDownload, IconParking } from '@tabler/icons-react';
 import Calendar from 'src/customs/components/calendar/Calendar';
@@ -55,6 +55,7 @@ import { showSwal } from 'src/customs/components/alerts/alerts';
 import GlobalBackdropLoading from 'src/customs/pages/admin/components/GlobalBackdrop';
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
+import DetailKpiDialog from 'src/customs/pages/admin/content/Dashboard/Insight/components/Dialog/DetailKpiDialog';
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
@@ -78,6 +79,12 @@ const AnalyticsDashboard = () => {
     queryKey: ['insight-summary', startDate, endDate, userTimezone],
     enabled: Boolean(startDate && endDate),
     queryFn: () => getInsightSummary(startDateUtc, endDateUtc, true, false, userTimezone),
+  });
+
+  const { data: dataDetails, isLoading: isLoadingDetails } = useQuery({
+    queryKey: ['insight-summary-details', startDate, endDate, userTimezone],
+    enabled: Boolean(startDate && endDate),
+    queryFn: () => getInsightSummaryDetails(startDateUtc, endDateUtc, true, userTimezone),
   });
 
   const analytics = data?.collection;
@@ -109,6 +116,7 @@ const AnalyticsDashboard = () => {
       change: formatGrowth(kpis?.total_visits_growth_percentage),
       icon: <Person />,
       color: '#2878e5',
+      detailKey: 'total_visits',
     },
     {
       title: t('insight.vehicles'),
@@ -116,6 +124,7 @@ const AnalyticsDashboard = () => {
       change: formatGrowth(kpis?.visits_with_vehicle_growth_percentage),
       icon: <DirectionsCar />,
       color: '#2878e5',
+      detailKey: 'with_vehicle',
     },
     {
       title: t('insight.needParking'),
@@ -123,6 +132,7 @@ const AnalyticsDashboard = () => {
       change: formatGrowth(kpis?.need_parking_growth_percentage),
       icon: <IconParking />,
       color: '#2878e5',
+      detailKey: 'need_parking',
     },
     {
       title: t('insight.needExtend'),
@@ -130,6 +140,7 @@ const AnalyticsDashboard = () => {
       change: formatGrowth(kpis?.need_extend_growth_percentage),
       icon: <AccessTime />,
       color: '#2878e5',
+      detailKey: 'need_extend',
     },
   ];
 
@@ -372,7 +383,134 @@ const AnalyticsDashboard = () => {
     }
   };
 
+  type DetailKey =
+    | 'total_visits'
+    | 'with_vehicle'
+    | 'need_parking'
+    | 'need_extend';
 
+  const [openDetail, setOpenDetail] = useState(false);
+  const [selectedDetail, setSelectedDetail] = useState<{
+    title: string;
+    key: DetailKey;
+  } | null>(null);
+
+  const handleOpenDetail = (item: any) => {
+    setSelectedDetail({
+      title: item.title,
+      key: item.detailKey,
+    });
+
+    setOpenDetail(true);
+  };
+
+  const handleCloseDetail = () => {
+    setOpenDetail(false);
+    setSelectedDetail(null);
+  };
+
+  const commonDetailColumns = [
+    { key: 'visitor_name', value: 'Name' },
+    { key: 'visitor_type_name', value: 'Visitor Type' },
+    { key: 'site_location', value: 'Location' },
+    { key: 'host_name', value: 'Host' },
+    { key: 'visitor_period_start', value: 'Visit Start' },
+    { key: 'visitor_period_end', value: 'Visit End' },
+    { key: 'visitor_status', value: 'Status' },
+  ];
+
+  const detailColumnMap: Record<DetailKey, any[]> = {
+    total_visits: commonDetailColumns,
+
+    with_vehicle: [
+      ...commonDetailColumns,
+      { key: 'vehicle_name', value: 'Vehicle' },
+      { key: 'vehicle_type', value: 'Vehicle Type' },
+      { key: 'vehicle_plate_number', value: 'Plate Number' },
+    ],
+
+    need_parking: [
+      ...commonDetailColumns,
+      { key: "vehicle_type", value: 'Vehicle Type' },
+      { key: 'vehicle_plate_number', value: 'Plate Number' },
+      { key: 'parking_area', value: 'Parking Area' },
+      { key: 'parking_slot', value: 'Parking Slot' },
+    ],
+
+    need_extend: [
+      ...commonDetailColumns,
+      { key: 'extend_visitor_period', value: 'Extend Duration' },
+    ],
+  };
+
+  const detailRows = selectedDetail
+    ? ((dataDetails?.collection as any)?.[selectedDetail.key] ?? [])
+    : [];
+
+  const detailColumns = selectedDetail
+    ? detailColumnMap[selectedDetail.key]
+    : [];
+  const formatDetailValue = (key: string, value: any): any => {
+    if (value === null || value === undefined || value === '') {
+      return '-';
+    }
+
+    if (
+      key === 'visitor_period_end' &&
+      String(value).startsWith('9999-01-01')
+    ) {
+      return '-';
+    }
+
+    if (key === 'extend_visitor_period') {
+      return `${value} minutes`;
+    }
+
+    if (typeof value === 'boolean') {
+      return value ? 'Yes' : 'No';
+    }
+
+    if (value instanceof Date) {
+      return dayjs(value).isValid()
+        ? dayjs(value).format('DD MMMM YYYY HH:mm')
+        : '-';
+    }
+
+    if (
+      key === 'visitor_period_start' ||
+      key === 'visitor_period_end'
+    ) {
+      return dayjs(value).isValid()
+        ? dayjs(value).format('DD MMMM YYYY HH:mm')
+        : '-';
+    }
+
+    if (Array.isArray(value)) {
+      return value.map((item) => String(item)).join(', ');
+    }
+
+    if (typeof value === 'object') {
+      return JSON.stringify(value);
+    }
+
+    return String(value);
+  };
+
+  const detailTableData = detailRows.map((row: any, index: number) => {
+    const formattedRow: Record<string, any> = {
+      id: row.id ?? index,
+      // no: index + 1,
+    };
+
+    detailColumns.forEach((column) => {
+      formattedRow[column.key] = formatDetailValue(
+        column.key,
+        row[column.key],
+      );
+    });
+
+    return formattedRow;
+  });
 
   return (
     <Box
@@ -519,7 +657,10 @@ const AnalyticsDashboard = () => {
             ))
             : summaryStats.map((item) => (
               <Grid key={item.title} size={{ xs: 6, sm: 6, lg: 3 }}>
-                <StatCard item={item as any} />
+                <StatCard
+                  item={item as any}
+                  onClick={() => handleOpenDetail(item)}
+                />
               </Grid>
             ))}
         </Grid>
@@ -847,39 +988,15 @@ const AnalyticsDashboard = () => {
               )}
             </AnalyticsPanel>
           </Grid>
-
-          {/* <Grid size={{ xs: 12, xl: 5 }}>
-            <AnalyticsPanel title={t('insight.visitorGrowthSummary')} icon={<TrendingUp />}>
-              {isLoading ? (
-                <Grid container spacing={1.5}>
-                  <Grid size={{ xs: 12, sm: 8 }}>
-                    <Stack spacing={1}>
-                      <Skeleton variant="rounded" height={35} />
-                      {Array.from({ length: 5 }).map((_, index) => (
-                        <Skeleton key={index} variant="rounded" height={32} />
-                      ))}
-                    </Stack>
-                  </Grid>
-
-                  <Grid size={{ xs: 12, sm: 4 }}>
-                    <Skeleton variant="rounded" height={180} />
-                  </Grid>
-                </Grid>
-              ) : (
-                <Grid container spacing={1.5}>
-                  <Grid size={{ xs: 12, sm: 8 }}>
-                    <GrowthTable rows={growthRows} />
-                  </Grid>
-
-                  <Grid size={{ xs: 12, sm: 4 }}>
-                    <GrowthHighlight value={growthHighlight ?? 0} />
-                  </Grid>
-                </Grid>
-              )}
-            </AnalyticsPanel>
-          </Grid> */}
         </Grid>
       </Box>
+      <DetailKpiDialog
+        open={openDetail}
+        onClose={handleCloseDetail}
+        title={selectedDetail?.title}
+        data={detailTableData}
+        loading={isLoadingDetails}
+      />
       <GlobalBackdropLoading open={loadingExport} />
     </Box>
   );

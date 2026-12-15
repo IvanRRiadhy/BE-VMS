@@ -1,3 +1,4 @@
+import { tz } from 'dayjs';
 //#region IMPORT
 import axios from 'axios';
 import {
@@ -633,10 +634,17 @@ export const updateSetting = async (id: string, data: any): Promise<any> => {
 //
 
 // #region Dashboard
-export const getTopVisitingPurpose = async (start_date: string, end_date: string): Promise<any> => {
+export const getTopVisitingPurpose = async (
+  start_date: string,
+  end_date: string,
+  tz?: string,
+  show_host: boolean = false,
+): Promise<any> => {
   const params = {
     'start-date': start_date,
     'end-date': end_date,
+    tz: tz,
+    'show-host': show_host,
   };
   const response = await axiosInstance.get('/dashboard/top/purposes', {
     params,
@@ -644,10 +652,16 @@ export const getTopVisitingPurpose = async (start_date: string, end_date: string
   return response.data;
 };
 
-export const getTopVisitors = async (start_date: string, end_date: string, show_host: boolean = false): Promise<any> => {
+export const getTopVisitors = async (
+  start_date: string,
+  end_date: string,
+  tz?: string,
+  show_host: boolean = false,
+): Promise<any> => {
   const params = {
     'start-date': start_date,
     'end-date': end_date,
+    tz: tz,
     'show-host': show_host,
   };
   const response = await axiosInstance.get('/dashboard/top/visitors', {
@@ -656,10 +670,16 @@ export const getTopVisitors = async (start_date: string, end_date: string, show_
   return response.data;
 };
 
-export const getAvarageDuration = async (start_date: string, end_date: string, show_host: boolean = false): Promise<any> => {
+export const getAvarageDuration = async (
+  start_date: string,
+  end_date: string,
+  tz?: string,
+  show_host: boolean = false,
+): Promise<any> => {
   const params = {
     'start-date': start_date,
     'end-date': end_date,
+    tz: tz,
     'show-host': show_host,
   };
   const response = await axiosInstance.get('/dashboard/average-duration', {
@@ -668,10 +688,16 @@ export const getAvarageDuration = async (start_date: string, end_date: string, s
   return response.data;
 };
 
-export const getRepeatsVisitor = async (start_date: string, end_date: string, show_host: boolean = false): Promise<any> => {
+export const getRepeatsVisitor = async (
+  start_date: string,
+  end_date: string,
+  tz?: string,
+  show_host: boolean = false,
+): Promise<any> => {
   const params = {
     'start-date': start_date,
     'end-date': end_date,
+    tz: tz,
     'show-host': show_host,
   };
   const response = await axiosInstance.get('/dashboard/repeats-visitor', {
@@ -680,10 +706,16 @@ export const getRepeatsVisitor = async (start_date: string, end_date: string, sh
   return response.data;
 };
 
-export const getVisitorChart = async (start_date: string, end_date: string, show_host: boolean = false): Promise<any> => {
+export const getVisitorChart = async (
+  start_date: string,
+  end_date: string,
+  tz?: string,
+  show_host: boolean = false,
+): Promise<any> => {
   const params = {
     'start-date': start_date,
     'end-date': end_date,
+    tz: tz,
     'show-host': show_host,
   };
   const response = await axiosInstance.get('/dashboard/visitor-chart', {
@@ -692,7 +724,11 @@ export const getVisitorChart = async (start_date: string, end_date: string, show
   return response.data;
 };
 
-export const getHeatmaps = async (start_date: string, end_date: string, show_host: boolean = false): Promise<any> => {
+export const getHeatmaps = async (
+  start_date: string,
+  end_date: string,
+  show_host: boolean = false,
+): Promise<any> => {
   const params = {
     'start-date': start_date,
     'end-date': end_date,

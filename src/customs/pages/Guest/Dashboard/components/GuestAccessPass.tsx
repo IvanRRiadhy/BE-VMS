@@ -1,104 +1,3 @@
-// import { Box, Button, Card, Typography } from '@mui/material';
-// import { IconCards } from '@tabler/icons-react';
-// import { useTranslation } from 'react-i18next';
-// import QRCode from 'react-qr-code';
-
-// type GuestAccessPassProps = {
-//   accessPass?: {
-//     visitor_number?: string;
-//   } | null;
-//   onOpenAccess: () => void;
-//   onInsertInvitationCode: () => void;
-// };
-
-// const GuestAccessPass = ({
-//   accessPass,
-//   onOpenAccess,
-//   onInsertInvitationCode,
-// }: GuestAccessPassProps) => {
-//   const { t } = useTranslation();
-//   return (
-//     <Box
-//       sx={{
-//         display: 'flex',
-//         flexDirection: 'column',
-//         height: '100%',
-//       }}
-//     >
-//       <Card
-//         sx={{
-//           flex: 1,
-//           display: 'flex',
-//           justifyContent: 'center',
-//           alignItems: 'center',
-//           flexDirection: 'column',
-//           cursor: 'pointer',
-//           gap: 1,
-//         }}
-//         onClick={onOpenAccess}
-//       >
-//         {accessPass ? (
-//           <>
-//             <Typography variant="h5">Access Pass</Typography>
-
-//             <Box
-//               sx={{
-//                 p: 1,
-//                 backgroundColor: '#fff',
-//                 borderRadius: 2,
-//                 boxShadow: '0px 2px 8px rgba(0,0,0,0.15)',
-//                 display: 'flex',
-//                 alignItems: 'center',
-//                 justifyContent: 'center',
-//               }}
-//             >
-//               <QRCode
-//                 value={String(accessPass.visitor_number ?? '')}
-//                 size={50}
-//                 style={{
-//                   width: '150px',
-//                   height: 'auto',
-//                 }}
-//               />
-//             </Box>
-
-//             <Typography variant="body1" fontWeight={600} color="primary">
-//               {t('tapShowDetail')}
-//             </Typography>
-//           </>
-//         ) : (
-//           <Box
-//             sx={{
-//               display: 'flex',
-//               alignItems: 'center',
-//               justifyContent: 'center',
-//               flexDirection: 'column',
-//               height: '100%',
-//             }}
-//           >
-//             <IconCards size={40} />
-
-//             <Typography
-//               variant="body1"
-//               color="text.secondary"
-//               fontStyle="italic"
-//               textAlign="center"
-//               mt={1}
-//             >
-//               {t('noAccessPass')}
-//             </Typography>
-//           </Box>
-//         )}
-//       </Card>
-// {/*
-//       <Button variant="contained" sx={{ mt: 1 }} onClick={onInsertInvitationCode}>
-//         {t('insertInvitationCode')}
-//       </Button> */}
-//     </Box>
-//   );
-// };
-
-// export default GuestAccessPass;
 
 import {
   Box,
@@ -125,26 +24,7 @@ import { formatDateTime } from 'src/utils/formatDatePeriodEnd';
 import { useState } from 'react';
 import { getConfig } from 'src/config';
 
-type GuestAccessPassData = {
-  id?: string;
-  visitor_number?: string;
 
-  invitation_code?: string;
-  group_name?: string;
-  host_name?: string;
-  transaction_status?: string;
-  status?: string;
-  building_name?: string;
-  building?: string;
-
-  visitor_period_start?: string;
-  visitor_period_end?: string;
-
-  parking_area?: string;
-  parking_slot?: string;
-  vehicle_plate?: string;
-  vehicle_type?: string;
-};
 
 type GuestAccessPassProps = {
   accessPass?: any | null;
@@ -471,7 +351,7 @@ const GuestAccessPass = ({
             <Field label="Host Name" value={accessPass.host_name} />
 
             <Field label="Visit Start">{formatDateTime(accessPass.visitor_period_start)}</Field>
-            <Field label="Site" value={accessPass.site_place_name ?? '-'} />
+            <Field label="Location" value={accessPass.site_place_name ?? '-'} />
           </Box>
 
           {/* RIGHT */}

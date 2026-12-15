@@ -7,7 +7,12 @@ import { getVisitorChart } from 'src/customs/api/admin';
 import { useSelector } from 'react-redux';
 // import Chart from 'react-apexcharts';
 // import { ApexOptions } from 'apexcharts';
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
 
+dayjs.extend(utc);
+dayjs.extend(timezone);
 interface VisitorStatusItem {
   visitor_status: string;
   Count: number;
@@ -30,8 +35,26 @@ const TopCards = ({ items = [], size }: any) => {
   };
   // const start = startDate?.toISOString().split('T')[0];
   // const end = endDate?.toISOString().split('T')[0];
-  const start = formatLocalDate(startDate);
-  const end = formatLocalDate(endDate);
+  // const start = formatLocalDate(startDate);
+  // const end = formatLocalDate(endDate);
+
+  const userTimezone = dayjs.tz.guess();
+
+  const start = startDate
+    ? dayjs(startDate)
+      .tz(userTimezone)
+      .startOf('day')
+      .utc()
+      .toISOString()
+    : undefined;
+
+  const end = endDate
+    ? dayjs(endDate)
+      .tz(userTimezone)
+      .endOf('day')
+      .utc()
+      .toISOString()
+    : undefined;
 
   const [statsToday, setStatsToday] = useState<Record<string, number>>({});
   const [statsYesterday, setStatsYesterday] = useState<Record<string, number>>({});
@@ -75,7 +98,7 @@ const TopCards = ({ items = [], size }: any) => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await getVisitorChart(start, end);
+        const res = await getVisitorChart(start, end, userTimezone);
 
         const collection: ApiDateGroup[] = res.collection ?? [];
 

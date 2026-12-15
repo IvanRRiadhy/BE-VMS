@@ -5,7 +5,12 @@ import { useSession } from 'src/customs/contexts/SessionContext';
 import { getRepeatsVisitor } from 'src/customs/api/admin';
 import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
 
+dayjs.extend(utc);
+dayjs.extend(timezone);
 const Chart = lazy(() => import('react-apexcharts'));
 
 type VisitorTypeData = {
@@ -22,13 +27,29 @@ const VisitingTypeChart = () => {
     { label: t('new_visitor'), value: 0, color: '#e5e7eb' },
   ]);
 
-  const start = startDate?.toISOString().split('T')[0];
-  const end = endDate?.toISOString().split('T')[0];
+  // const start = startDate?.toISOString().split('T')[0];
+  // const end = endDate?.toISOString().split('T')[0];
+  const userTimezone = dayjs.tz.guess();
 
+  const start = startDate
+    ? dayjs(startDate)
+      .tz(userTimezone)
+      .startOf('day')
+      .utc()
+      .toISOString()
+    : undefined;
+
+  const end = endDate
+    ? dayjs(endDate)
+      .tz(userTimezone)
+      .endOf('day')
+      .utc()
+      .toISOString()
+    : undefined;
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await getRepeatsVisitor(start, end);
+        const res = await getRepeatsVisitor(start, end, userTimezone);
 
         if (res?.collection) {
           setData([

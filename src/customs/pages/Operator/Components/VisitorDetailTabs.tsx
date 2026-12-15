@@ -44,6 +44,7 @@ import CustomFormLabel from 'src/components/forms/theme-elements/CustomFormLabel
 import moment from 'moment-timezone';
 import VisitorTracker from './DetailTabs/VisitorTracker';
 import VisitorInformationTab from './DetailTabs/VisitorInformationTab';
+import { useTranslation } from 'react-i18next';
 interface Props {
   invitationCode: any[];
   handleChooseCard: () => void;
@@ -112,6 +113,7 @@ const VisitorDetailTabs: React.FC<Props> = ({
     Canceled: 'Canceled',
   };
 
+  const { t } = useTranslation();
   return (
     <>
       <Box
@@ -154,10 +156,10 @@ const VisitorDetailTabs: React.FC<Props> = ({
             },
           }}
         >
-          <Tab label="Visit Information" />
+          <Tab label={t("visitInformation")} />
           {/* <Tab label="Purpose Visit" /> */}
-          <Tab label="Card Information" />
-          <Tab label="Visitor Tracker" />
+          <Tab label={t("cardInformation")} />
+          <Tab label={t("visitorTracker")} />
         </Tabs>
       </Box>
       <Box

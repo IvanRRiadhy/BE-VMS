@@ -202,7 +202,8 @@ const ApprovalSidebar = ({
                         </Typography>
                       )}
                   </Box>
-                  {group.approval_status === 'Pending' &&
+                  {group.transaction_status !== 'Canceled' &&
+                    group.approval_status === 'Pending' &&
                     group.approval_actor_status === 'Pending' && (
                       <Box display="flex" gap={0.5}>
                         <Tooltip title="Approve" arrow>

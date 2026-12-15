@@ -25,10 +25,8 @@ import { setDateRange } from 'src/store/apps/Daterange/dateRangeSlice';
 import SendEmailDialog from '../Components/Dialog/SendEmailDialog';
 import { useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { getApprovalTicket } from 'src/customs/api/Admin/ApprovalWorkflow';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
-import { QuickAccessDialog } from '../Components/Dialog/QuickAccessDialog';
 import dayjs from 'dayjs';
 import InvitationShareDialog from '../../admin/content/Visitor/Trx/components/Dialog/InvitationShareDialog';
 import { useActivities } from 'src/hooks/Dashboard/useActivity';
@@ -43,8 +41,6 @@ import {
 } from 'src/hooks/Visitor/useShareLinkPagination';
 import { useShareLinkMutation } from 'src/hooks/Visitor/useShareLinkMutation';
 import ApprovalVisitorGroupDialog from '../Components/Dialog/ApprovalVisitorGroupDialog';
-import { useQuickAccessPagination } from 'src/hooks/Visitor/useQuickAccessPagination';
-import { useQuickAccessMutation } from 'src/hooks/Visitor/useQuickAccesMutation';
 import { getShareLinkById } from 'src/customs/api/Admin/ShareLink';
 import { useDebounce } from 'src/hooks/useDebounce';
 import { useApprovalMutation } from 'src/hooks/Approval/useApprovalMutation';
@@ -52,13 +48,10 @@ import LastVisitsCard from '../../Operator/Dashboard/components/LastVisitData';
 import { useProfile } from 'src/hooks/Profile/useProfile';
 import { useTableQueryParams } from 'src/hooks/useTableQueryParams';
 import VisitorInvitationActions from './components/VisitorInvitationActions';
-import TodayScheduleCard, { ScheduleStatus } from './components/TodayScheduleCard';
 import { useApproval } from 'src/hooks/Dashboard/useApproval';
 import {
   getCurrentlyVisiting,
   getCurrentlyVisitingInvitation,
-  getDashboardSchedule,
-  getTodayVisitors,
 } from 'src/customs/api/Employee/Dashboard';
 import CreateLinkDialog from 'src/customs/pages/Employee/ShareLink/components/CreateLinkDialog';
 import DetailLinkDialog from '../../admin/content/Visitor/Trx/components/Dialog/DetailLinkDialog';
@@ -87,7 +80,6 @@ const DashboardEmployee = () => {
   const { startDate, endDate } = useSelector((state: any) => state.dateRange);
   const [isExporting, setIsExporting] = useState(false);
   const exportRef = useRef<HTMLDivElement>(null);
-  const [openQuickAccess, setOpenQuickAccess] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedRows, setSelectedRows] = useState<any[]>([]);
   const [triggerCheckAll, setTriggerCheckAll] = useState(false);
@@ -102,11 +94,6 @@ const DashboardEmployee = () => {
   const navigate = useNavigate();
   const [groupVisitors, setGroupVisitors] = useState<any[]>([]);
   const [groupDetailLoading, setGroupDetailLoading] = useState(false);
-  const { createMutation: createQuickAccess } = useQuickAccessMutation();
-  // const { accessPass, loading: loadingAccessPass } = useAccessPass();
-  const [quickSearch, setQuickSearch] = useState('');
-  const [quickPage, setQuickPage] = useState(0);
-  const [quickRowsPerPage, setQuickRowsPerPage] = useState(10);
   const [snackbar, setSnackbar] = useState<{
     open: boolean;
     message: string;
@@ -115,13 +102,13 @@ const DashboardEmployee = () => {
 
   const handleCloseSnackbar = () => setSnackbar({ ...snackbar, open: false });
   const handleOpenInviteOrCreateLink = () => {
-    setOpenInviteOrCreateLink(true);
+    // setOpenInviteOrCreateLink(true);
+    navigate('/employee/my-invitation');
   };
   const [summaryRefreshKey, setSummaryRefreshKey] = useState(0);
   const { page, search, setPage, setSearch } = useTableQueryParams();
   const { approveMutation, rejectMutation, approveMeetingHostMutation } = useApprovalMutation();
   const { data: profile } = useProfile();
-  // const userId = profile?.id;
   const handleCloseInviteOrCreateLink = () => {
     setOpenInviteOrCreateLink(false);
   };
@@ -131,18 +118,10 @@ const DashboardEmployee = () => {
     // setOpenCreateLink(true);
     setOpenInviteOrCreateLink(false);
     setOpenShareLinkList(true);
-  };
 
-  const handleOpenAccess = () => {
-    setOpenAccess(true);
-  };
-
-  const handleCloseAccess = () => {
-    setOpenAccess(false);
   };
 
   const debouncedKeyword = useDebounce(searchKeyword, 500);
-
   const [shareLinkDialogPage, setShareLinkDialogPage] = useState(0);
   const [shareLinkDialogRowsPerPage, setShareLinkDialogRowsPerPage] = useState(10);
 
@@ -158,6 +137,19 @@ const DashboardEmployee = () => {
   const shareLinkDialogList = shareLinkDialogData?.collection ?? [];
   const totalFilteredRecords = shareLinkDialogData?.RecordsFiltered ?? 0;
   const [approvalStatus, setApprovalStatus] = useState<string>('');
+
+
+
+  const userTimezone = dayjs.tz.guess();
+  const today = dayjs().tz(userTimezone);
+  const startDateUtc = today
+    .startOf('day')
+    .utc()
+    .toISOString();
+  const endDateUtc = today
+    .endOf('day')
+    .utc()
+    .toISOString();
 
   const {
     data: todayVisitorsRes,
@@ -192,17 +184,6 @@ const DashboardEmployee = () => {
       visitor_status: item.visitor_status,
     })) ?? [];
 
-
-  const userTimezone = dayjs.tz.guess();
-  const today = dayjs().tz(userTimezone);
-  const startDateUtc = today
-    .startOf('day')
-    .utc()
-    .toISOString();
-  const endDateUtc = today
-    .endOf('day')
-    .utc()
-    .toISOString();
 
   const {
     data: currentlyVisitingRes,

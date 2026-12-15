@@ -19,10 +19,9 @@ import {
 } from '@mui/material';
 import { IconDeviceFloppy, IconInfoCircle } from '@tabler/icons-react';
 import { useEffect, useState } from 'react';
-import { getAllApprovalWorkflow } from 'src/customs/api/Admin/ApprovalWorkflow';
+
 import { getSettingVms, updateSettingVms } from 'src/customs/api/Admin/Setting';
 import { showSwal } from 'src/customs/components/alerts/alerts';
-import { useApprovalWorkflow } from 'src/hooks/ApprovalWorkflow/useApprovalWorkflow';
 import { useSites } from 'src/hooks/Sites/useSites';
 
 interface Props {
@@ -48,12 +47,21 @@ export default function VMSConfigurationTab() {
     approval_workflow_id: null,
     autoCheckout: false,
     autoCheckoutAfterMinutes: 0,
+    // QR & Checkout Configuration
+    accessScheduleMode: 'DailyRolling',
+    checkoutClearancePolicy: 'Immediate',
+    exitGracePeriodMinutes: 0,
+
+    // Cancellation default (hidden from form)
+    allowInvitationCancel: true,
+    cancelationDurationMode: 'None',
+    cancelationDuration: 0,
   });
 
   const [initialCardAccessEnabled, setInitialCardAccessEnabled] = useState(false);
   const [giveCardSettingEnabled, setGiveCardSettingEnabled] = useState(false);
   const { data: sites = [] } = useSites();
-  const { data: approvalWorkflow = [], isLoading } = useApprovalWorkflow();
+  // const { data: approvalWorkflow = [], isLoading } = useApprovalWorkflow();
 
   const handleChange = (key: keyof typeof configuration, value: any) => {
     setConfiguration((prev) => ({
@@ -88,9 +96,16 @@ export default function VMSConfigurationTab() {
         approval_workflow_id: data.approval_workflow_id,
         autoCheckout: data.auto_signout,
         autoCheckoutAfterMinutes: data.auto_signout_after_minutes,
+        accessScheduleMode: data.access_schedule_mode ?? 'DailyRolling',
+        checkoutClearancePolicy: data.checkout_clearance_policy ?? 'Immediate',
+        exitGracePeriodMinutes: data.exit_grace_period_minutes ?? 0,
+
+        // Cancellation default
+        allowInvitationCancel: true,
+        cancelationDurationMode: 'None',
+        cancelationDuration: 0,
       });
     } catch (err) {
-      console.error(err);
       showSwal('error', 'Failed to load configuration.');
     }
   };
@@ -105,30 +120,41 @@ export default function VMSConfigurationTab() {
         default_site_id: configuration.default_site_id,
 
         employee_access_mode: configuration.employeeInvitationMode,
-
         visitor_access_mode: configuration.visitorInvitationMode,
 
         grant_access_mode: configuration.grant_access_mode,
-
         grant_access_when: configuration.grantAccessWhen,
-
         initial_grant_access: configuration.initialGrantAcess,
 
-        temporary_access_before_minutes: Number(configuration.temporaryAccessBeforeMinutes || 0),
-
-        temporary_access_after_minutes: Number(configuration.temporaryAccessAfterMinutes || 0),
+        temporary_access_before_minutes: Number(
+          configuration.temporaryAccessBeforeMinutes || 0
+        ),
+        temporary_access_after_minutes: Number(
+          configuration.temporaryAccessAfterMinutes || 0
+        ),
 
         need_host_approval: configuration.needHostApproval,
-
         approval_workflow_id: configuration.needHostApproval
           ? configuration.approval_workflow_id
           : null,
 
         auto_signout: configuration.autoCheckout,
-
         auto_signout_after_minutes: configuration.autoCheckout
           ? Number(configuration.autoCheckoutAfterMinutes || 0)
           : 0,
+
+        // QR & Checkout Configuration
+        access_schedule_mode: configuration.accessScheduleMode,
+        checkout_clearance_policy: configuration.checkoutClearancePolicy,
+        exit_grace_period_minutes:
+          configuration.checkoutClearancePolicy === 'TemporaryExitPass'
+            ? Number(configuration.exitGracePeriodMinutes || 0)
+            : 0,
+
+        // Cancellation Configuration (hidden defaults)
+        allow_invitation_cancel: true,
+        cancelation_duration_mode: 'None',
+        cancelation_duration: 0,
       };
 
       await updateSettingVms(payload);
@@ -138,8 +164,8 @@ export default function VMSConfigurationTab() {
       showSwal(
         'error',
         err?.response?.data?.collection ||
-          err?.response?.data?.msg ||
-          'Failed to save configuration.',
+        err?.response?.data?.msg ||
+        'Failed to save configuration.',
       );
     }
   };
@@ -150,7 +176,7 @@ export default function VMSConfigurationTab() {
         <Grid size={{ xs: 12 }}>
           <Paper variant="outlined" sx={{ p: 3 }}>
             <Typography variant="h6" fontWeight={600} mb={2}>
-              Site
+              Location
             </Typography>
             <FormControl fullWidth>
               <Autocomplete
@@ -183,19 +209,21 @@ export default function VMSConfigurationTab() {
               Employee Configuration
             </Typography>
 
-            <FormControl fullWidth>
-              <InputLabel>Employee Access Mode</InputLabel>
-              <Select
-                label="Invitation Mode"
-                value={configuration.employeeInvitationMode}
-                onChange={(e) => handleChange('employeeInvitationMode', e.target.value)}
-              >
-                <MenuItem value="DirectAccess">Direct Access</MenuItem>
-                <MenuItem value="NeedCheckIn">Need Check In</MenuItem>
-                <MenuItem value="NeedVisitorCard">Need Visitor Card</MenuItem>
-                <MenuItem value="TemporaryAccess">Temporary Access</MenuItem>
-              </Select>
-            </FormControl>
+            <Typography sx={{ mb: 1 }}>Access Mode</Typography>
+            {/* <FormControl fullWidth> */}
+            {/* <InputLabel>Employee Access Mode</InputLabel> */}
+            <Select
+              label="Invitation Mode"
+              value={configuration.employeeInvitationMode}
+              onChange={(e) => handleChange('employeeInvitationMode', e.target.value)}
+              fullWidth
+            >
+              <MenuItem value="DirectAccess">Direct Access</MenuItem>
+              <MenuItem value="NeedCheckIn">Need Check In</MenuItem>
+              <MenuItem value="NeedVisitorCard">Need Visitor Card</MenuItem>
+              <MenuItem value="TemporaryAccess">Temporary Access</MenuItem>
+            </Select>
+            {/* </FormControl> */}
           </Paper>
         </Grid>
 
@@ -206,19 +234,21 @@ export default function VMSConfigurationTab() {
               Visitor Configuration
             </Typography>
 
-            <FormControl fullWidth>
-              <InputLabel>Visitor Access Mode</InputLabel>
-              <Select
-                label="Invitation Mode"
-                value={configuration.visitorInvitationMode}
-                onChange={(e) => handleChange('visitorInvitationMode', e.target.value)}
-              >
-                <MenuItem value="QRCode">QR Code</MenuItem>
-                <MenuItem value="TemporaryCard">Temporary Card</MenuItem>
-                <MenuItem value="FaceRecognition">Face Recognition</MenuItem>
-                <MenuItem value="ManualRegistration">Manual Registration</MenuItem>
-              </Select>
-            </FormControl>
+            <Typography sx={{ mb: 1 }}>Access Mode</Typography>
+            {/* <FormControl fullWidth>
+              <InputLabel>Visitor Access Mode</InputLabel> */}
+            <Select
+              label="Invitation Mode"
+              value={configuration.visitorInvitationMode}
+              onChange={(e) => handleChange('visitorInvitationMode', e.target.value)}
+              fullWidth
+            >
+              <MenuItem value="QRCode">QR Code</MenuItem>
+              <MenuItem value="TemporaryCard">Temporary Card</MenuItem>
+              <MenuItem value="FaceRecognition">Face Recognition</MenuItem>
+              <MenuItem value="ManualRegistration">Manual Registration</MenuItem>
+            </Select>
+            {/* </FormControl> */}
           </Paper>
         </Grid>
 
@@ -229,7 +259,7 @@ export default function VMSConfigurationTab() {
               Grant Access
             </Typography>
 
-            <FormControl fullWidth sx={{ mt: 1 }}>
+            <FormControl fullWidth sx={{ mt: 0 }}>
               <Stack direction="row" alignItems="center" spacing={0.5} sx={{ mb: 1 }}>
                 <Typography>Disable Previous Access</Typography>
 
@@ -260,16 +290,18 @@ export default function VMSConfigurationTab() {
               </Select>
             </FormControl>
 
-            <FormControl fullWidth sx={{ mt: 3 }}>
-              <InputLabel>When Grant Access</InputLabel>
-              <Select
-                label="Grant Access"
-                value={configuration.grantAccessWhen}
-                onChange={(e) => handleChange('grantAccessWhen', e.target.value)}
-              >
-                <MenuItem value="TimeVisit">Time Visit</MenuItem>
-              </Select>
-            </FormControl>
+
+            {/* <InputLabel>When Grant Access</InputLabel> */}
+            <Typography sx={{ my: 1 }}>When Grant Access</Typography>
+            <Select
+              label="Grant Access"
+              value={configuration.grantAccessWhen}
+              onChange={(e) => handleChange('grantAccessWhen', e.target.value)}
+              fullWidth
+            >
+              <MenuItem value="TimeVisit">Time Visit</MenuItem>
+            </Select>
+
           </Paper>
         </Grid>
 
@@ -280,22 +312,25 @@ export default function VMSConfigurationTab() {
               Access Configuration
             </Typography>
 
-            <Grid container spacing={2}>
-              <Grid size={{ xs: 12, md: 4 }}>
-                <FormControl fullWidth>
-                  <InputLabel>Initial Grant Access</InputLabel>
-                  <Select
-                    label="Grant Access"
-                    value={configuration.initialGrantAcess}
-                    onChange={(e) => handleChange('initialGrantAcess', e.target.value)}
-                  >
-                    <MenuItem value={'QRCode'}>QR Code</MenuItem>
-                    <MenuItem value={'TimeVisit'}>TimeVisit</MenuItem>
-                  </Select>
-                </FormControl>
-              </Grid>
+            {/* <Grid container spacing={2}> */}
+            {/* <Grid size={{ xs: 12, md: 4 }}> */}
 
-              <Grid size={{ xs: 12, md: 4 }}>
+            <Typography mb={1}>
+              Initial Grant Access
+            </Typography>
+            <Select
+              label="Grant Access"
+              value={configuration.initialGrantAcess}
+              onChange={(e) => handleChange('initialGrantAcess', e.target.value)}
+              fullWidth
+            >
+              <MenuItem value={'QRCode'}>QR Code</MenuItem>
+              <MenuItem value={'TimeVisit'}>TimeVisit</MenuItem>
+            </Select>
+
+            {/* </Grid> */}
+
+            {/* <Grid size={{ xs: 12, md: 4 }}>
                 <TextField
                   fullWidth
                   type="number"
@@ -323,8 +358,8 @@ export default function VMSConfigurationTab() {
                     },
                   }}
                 />
-              </Grid>
-            </Grid>
+              </Grid> */}
+            {/* </Grid> */}
           </Paper>
         </Grid>
 
@@ -336,7 +371,7 @@ export default function VMSConfigurationTab() {
             </Typography>
 
             <Stack spacing={2}>
-              <FormControlLabel
+              {/* <FormControlLabel
                 control={
                   <Switch
                     checked={configuration.needHostApproval}
@@ -367,7 +402,7 @@ export default function VMSConfigurationTab() {
                     )}
                   />
                 </>
-              )}
+              )} */}
 
               <FormControlLabel
                 control={
@@ -380,68 +415,104 @@ export default function VMSConfigurationTab() {
               />
 
               {configuration.autoCheckout && (
-                <TextField
-                  sx={{ maxWidth: 300 }}
-                  type="number"
-                  label="Auto Checkout After (Minutes)"
-                  value={configuration.autoCheckoutAfterMinutes}
-                  onChange={(e) => handleChange('autoCheckoutAfterMinutes', e.target.value)}
-                />
+                <Box>
+                  <Typography mb={1}>Auto Checkout After (Minutes)</Typography>
+                  <TextField
+                    sx={{ maxWidth: 300 }}
+                    type="number"
+                    // label="Auto Checkout After (Minutes)"
+                    value={configuration.autoCheckoutAfterMinutes}
+                    onChange={(e) => handleChange('autoCheckoutAfterMinutes', e.target.value)}
+                  />
+                </Box>
               )}
             </Stack>
           </Paper>
         </Grid>
-
-        {/* Visitor Card */}
-        {/* <Grid size={12}>
+        {/* QR & Checkout Configuration */}
+        <Grid size={12}>
           <Paper variant="outlined" sx={{ p: 3 }}>
             <Typography variant="h6" fontWeight={600} mb={2}>
-              Visitor Card Setting
+              QR & Checkout Configuration
             </Typography>
 
-            <Divider sx={{ mb: 2 }} />
+            <Grid container spacing={3}>
+              {/* Access Schedule Mode */}
+              <Grid size={{ xs: 12, md: 6 }}>
+                {/* <FormControl fullWidth>
+                  <InputLabel>Access Schedule Mode</InputLabel> */}
+                <Typography>Access Schedule Mode</Typography>
+                <Select
+                  label="Access Schedule Mode"
+                  value={configuration.accessScheduleMode}
+                  onChange={(e) =>
+                    handleChange('accessScheduleMode', e.target.value)
+                  }
+                  fullWidth
+                >
+                  <MenuItem value="DailyRolling">Daily Rolling</MenuItem>
+                  <MenuItem value="FixedSchedule">Fixed Schedule</MenuItem>
+                </Select>
+                {/* </FormControl> */}
+                {/* 
+                <Typography variant="caption" color="text.secondary" mt={1} display="block">
+                  {configuration.accessScheduleMode === 'DailyRolling'
+                    ? 'QR Code akan diperbarui setiap hari.'
+                    : 'QR Code akan tetap sama selama jadwal kunjungan.'}
+                </Typography> */}
+              </Grid>
 
-            <Box display="flex" justifyContent="space-between" alignItems="center">
-              <Typography display="flex" alignItems="center" gap={1}>
-                Initial Card Access
-                <Tooltip title="Initial Card Access">
-                  <IconInfoCircle size={18} />
-                </Tooltip>
-              </Typography>
+              {/* Checkout Clearance Policy */}
+              <Grid size={{ xs: 12, md: 6 }}>
+                {/* <FormControl fullWidth>
+                  <InputLabel>Checkout Clearance Policy</InputLabel> */}
+                <Typography>Checkout Clearance Policy</Typography>
+                <Select
+                  label="Checkout Clearance Policy"
+                  value={configuration.checkoutClearancePolicy}
+                  onChange={(e) =>
+                    handleChange('checkoutClearancePolicy', e.target.value)
+                  }
+                  fullWidth
+                >
+                  <MenuItem value="Immediate">Immediate</MenuItem>
+                  <MenuItem value="TemporaryExitPass">
+                    Temporary Exit Pass
+                  </MenuItem>
+                </Select>
+                {/* </FormControl> */}
 
-              <Switch
-                checked={initialCardAccessEnabled}
-                onChange={(e) => setInitialCardAccessEnabled(e.target.checked)}
-              />
-            </Box>
+                {/* <Typography variant="caption" color="text.secondary" mt={1} display="block">
+                  {configuration.checkoutClearancePolicy === 'Immediate'
+                    ? 'Semua akses akan langsung direvoke setelah checkout.'
+                    : 'QR Code tetap aktif selama masa tenggang setelah checkout.'}
+                </Typography> */}
+              </Grid>
 
-            {initialCardAccessEnabled && (
-              <Select fullWidth sx={{ mt: 2 }} value="QR">
-                <MenuItem value="QR">Card Access (QR)</MenuItem>
-              </Select>
-            )}
-
-            <Box mt={1} display="flex" justifyContent="space-between" alignItems="center">
-              <Typography display="flex" alignItems="center" gap={1}>
-                Give Card Setting
-                <Tooltip title="Give Card Setting">
-                  <IconInfoCircle size={18} />
-                </Tooltip>
-              </Typography>
-
-              <Switch
-                checked={giveCardSettingEnabled}
-                onChange={(e) => setGiveCardSettingEnabled(e.target.checked)}
-              />
-            </Box>
-
-            {giveCardSettingEnabled && (
-              <Select fullWidth sx={{ mt: 2 }} value="old">
-                <MenuItem value="old">Disabled Access Old Card</MenuItem>
-              </Select>
-            )}
+              {/* Exit Grace Period */}
+              {configuration.checkoutClearancePolicy === 'TemporaryExitPass' && (
+                <Grid size={{ xs: 12, md: 6 }}>
+                  <TextField
+                    fullWidth
+                    type="number"
+                    label="Exit Grace Period (Minutes)"
+                    value={configuration.exitGracePeriodMinutes}
+                    onChange={(e) =>
+                      handleChange('exitGracePeriodMinutes', e.target.value)
+                    }
+                    slotProps={{
+                      htmlInput: {
+                        min: 1,
+                      },
+                    }}
+                    helperText=""
+                  />
+                </Grid>
+              )}
+            </Grid>
           </Paper>
-        </Grid> */}
+        </Grid>
+
 
         <Grid size={12} display="flex" justifyContent="flex-end">
           <Button

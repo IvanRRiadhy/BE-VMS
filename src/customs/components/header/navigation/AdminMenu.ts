@@ -1570,14 +1570,14 @@ export const SecurityMonitorNavListingData: ItemDataCustomNavListing[] = [
     children: [
       {
         id: uniqueId(),
-        title: 'List Visitor',
+        title: 'navigation.list_visitor',
         icon: IconUserCircle,
         chipColor: 'secondary',
         href: '/security-monitor/list-visitor',
       },
       {
         id: uniqueId(),
-        title: 'Blacklist Visitor',
+        title: 'blacklist_visitor',
         icon: IconUserCircle,
         chipColor: 'secondary',
         href: '/security-monitor/blacklist-visitor',
@@ -1599,48 +1599,20 @@ export const SecurityMonitorNavListingData: ItemDataCustomNavListing[] = [
     children: [
       {
         id: uniqueId(),
-        title: 'Invitation',
+        title: 'invitation',
         icon: IconReport,
         chipColor: 'secondary',
         href: '/security-monitor/report/transaction-log',
       },
       {
         id: uniqueId(),
-        title: 'Investigate',
+        title: 'investigate',
         icon: IconReport,
         chipColor: 'secondary',
         href: '/security-monitor/report/investigate',
       },
     ],
   },
-  // {
-  //   id: uniqueId(),
-  //   title: 'navigation.history',
-  //   icon: IconHistory,
-  //   chipColor: 'secondary',
-  //   href: '/employee/history',
-  // },
-  // {
-  //   id: uniqueId(),
-  //   title: 'navigation.notification',
-  //   icon: IconBell,
-  //   chipColor: 'secondary',
-  //   href: '/employee/notification',
-  // },
-  // {
-  //   id: uniqueId(),
-  //   title: 'Parking',
-  //   icon: IconCar,
-  //   chipColor: 'secondary',
-  //   href: '/employee/parking',
-  // },
-  // {
-  //   id: uniqueId(),
-  //   title: 'Report',
-  //   icon: IconReport,
-  //   chipColor: 'secondary',
-  //   href: '/employee/report',
-  // },
 ];
 
 export const StaffNavListingData: ItemDataCustomNavListing[] = [
@@ -1657,34 +1629,6 @@ export const StaffNavListingData: ItemDataCustomNavListing[] = [
     chipColor: 'secondary',
     href: '/delivery-staff/schedule-invitation',
   },
-  // {
-  //   id: uniqueId(),
-  //   title: 'navigation.notification',
-  //   icon: IconBell,
-  //   chipColor: 'secondary',
-  //   href: '/delivery-staff/notification',
-  // },
-  // {
-  //   id: uniqueId(),
-  //   title: 'Report',
-  //   icon: IconReport,
-  //   chipColor: 'secondary',
-  //   href: '/delivery-staff/report',
-  // },
-  // {
-  //   id: uniqueId(),
-  //   title: 'Parking',
-  //   icon: IconCar,
-  //   chipColor: 'secondary',
-  //   href: '/delivery-staff/parking',
-  // },
-  // {
-  //   id: uniqueId(),
-  //   title: 'History',
-  //   icon: IconHistory,
-  //   chipColor: 'secondary',
-  //   href: '/delivery-staff/history',
-  // },
 ];
 
 export const StaffCustomSidebarItemsData: ItemDataCustomSidebarItems[] = [
@@ -1707,34 +1651,6 @@ export const StaffCustomSidebarItemsData: ItemDataCustomSidebarItems[] = [
     chipColor: 'secondary',
     href: '/delivery-staff/schedule-invitation',
   },
-  // {
-  //   id: uniqueId(),
-  //   title: 'navigation.notification',
-  //   icon: IconBell,
-  //   chipColor: 'secondary',
-  //   href: '/delivery-staff/notification',
-  // },
-  // {
-  //   id: uniqueId(),
-  //   title: 'Report',
-  //   icon: IconReport,
-  //   chipColor: 'secondary',
-  //   href: '/delivery-staff/report',
-  // },
-  // {
-  //   id: uniqueId(),
-  //   title: 'Parking',
-  //   icon: IconCar,
-  //   chipColor: 'secondary',
-  //   href: '/delivery-staff/parking',
-  // },
-  // {
-  //   id: uniqueId(),
-  //   title: 'History',
-  //   icon: IconHistory,
-  //   chipColor: 'secondary',
-  //   href: '/delivery-staff/history',
-  // },
 ];
 
 export const ManagerNavListingData: ItemDataCustomNavListing[] = [

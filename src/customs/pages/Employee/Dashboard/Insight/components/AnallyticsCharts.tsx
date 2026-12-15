@@ -83,7 +83,7 @@ export const VisitorTypeDonut = ({ data }: { data: any[] }) => {
           }}
         >
           <b style={{ fontSize: 18 }}> {totalVisits.toLocaleString('id-ID')}</b>
-          <span style={{ fontSize: 12, color: '#667085' }}>Kunjungan</span>
+          <span style={{ fontSize: 12, color: '#667085' }}>Data</span>
         </Box>
       </Box>
 

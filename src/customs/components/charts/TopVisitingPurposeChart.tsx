@@ -5,7 +5,11 @@ import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import dayjs from 'dayjs';
 const ReactApexChart = lazy(() => import('react-apexcharts'));
+import utc from 'dayjs/plugin/utc';
+import timezone from 'dayjs/plugin/timezone';
 
+dayjs.extend(utc);
+dayjs.extend(timezone);
 const COLORS = [
   '#05367a',
   // '#f97316',
@@ -32,12 +36,27 @@ const TopVisitingPurposeChart = () => {
 
   // const start = startDate?.toISOString().split('T')[0];
   // const end = endDate?.toISOString().split('T')[0];
-  const start = startDate ? dayjs(startDate).format('YYYY-MM-DD') : undefined;
-  const end = endDate ? dayjs(endDate).format('YYYY-MM-DD') : undefined;
+  const userTimezone = dayjs.tz.guess();
+
+  const start = startDate
+    ? dayjs(startDate)
+      .tz(userTimezone)
+      .startOf('day')
+      .utc()
+      .toISOString()
+    : undefined;
+
+  const end = endDate
+    ? dayjs(endDate)
+      .tz(userTimezone)
+      .endOf('day')
+      .utc()
+      .toISOString()
+    : undefined;
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await getTopVisitingPurpose(start as string, end as string);
+        const res = await getTopVisitingPurpose(start as string, end as string, userTimezone);
 
         const labels = res.collection.map((item: any) => item.name);
         const values = res.collection.map((item: any) => item.count);

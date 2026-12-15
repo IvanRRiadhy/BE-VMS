@@ -16,6 +16,7 @@ import {
   Commute,
   TrendingUp,
 } from '@mui/icons-material';
+import { IconChevronRight } from '@tabler/icons-react';
 
 const iconMap: Record<string, React.ReactNode> = {
   person: <Person />,
@@ -85,9 +86,12 @@ interface StatCardProps {
   };
 }
 
-export const StatCard = ({ item }: StatCardProps) => (
+
+
+export const StatCard = ({ item, onClick }: any) => (
   <Card
     elevation={0}
+    onClick={onClick}
     sx={{
       height: '100%',
       p: 2,
@@ -98,6 +102,15 @@ export const StatCard = ({ item }: StatCardProps) => (
       borderRadius: 2.5,
       boxShadow: '0 2px 8px rgba(25,45,80,.045)',
       minWidth: 0,
+      cursor: onClick ? 'pointer' : 'default',
+      transition: 'all .2s ease',
+      '&:hover': onClick
+        ? {
+          borderColor: 'primary.main',
+          boxShadow: '0 4px 14px rgba(25,45,80,.12)',
+          transform: 'translateY(-2px)',
+        }
+        : {},
     }}
   >
     <Box
@@ -120,13 +133,6 @@ export const StatCard = ({ item }: StatCardProps) => (
         <Typography fontSize={22} lineHeight={1.3} fontWeight={800} color="#111827">
           {item.value}
         </Typography>
-        {/* <Typography
-          fontSize={10.5}
-          fontWeight={750}
-          color={Number(item.change) < 0 ? '#d7353e' : '#168344'}
-        >
-          {Number(item.change) < 0 ? '▼' : '▲'} {item.change}
-        </Typography> */}
       </Stack>
 
       {item.note && (
@@ -134,11 +140,23 @@ export const StatCard = ({ item }: StatCardProps) => (
           {item.note}
         </Typography>
       )}
+
+      {onClick && (
+        <Stack
+          direction="row"
+          alignItems="center"
+          spacing={0.4}
+          sx={{ mt: 0.7, color: 'primary.main' }}
+        >
+          <Typography fontSize={11} fontWeight={600}>
+            View details
+          </Typography>
+          <IconChevronRight size={13} />
+        </Stack>
+      )}
     </Box>
   </Card>
 );
-
-// Kunjungan per Site
 
 export const SiteBars = ({ data }: { data: any[] }) => {
   const max = Math.max(...data.map((item) => item.value));

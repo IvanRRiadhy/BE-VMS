@@ -22,6 +22,7 @@ import {
   IconSearch,
   IconTrash,
 } from '@tabler/icons-react';
+import { useTranslation } from 'react-i18next';
 
 import { DynamicTable } from 'src/customs/components/table/DynamicTable';
 
@@ -90,6 +91,7 @@ const TransactionLogResult = ({
   onExportPdf,
   onPrint,
 }: Props) => {
+  const { t } = useTranslation();
   return (
     <Box
       sx={{
@@ -102,7 +104,7 @@ const TransactionLogResult = ({
     >
       <Box sx={{ backgroundColor: 'white', p: 1 }}>
         <Typography variant="h5" gutterBottom mb={2}>
-          Report Result
+          {t("report_result")}
         </Typography>
 
         <Divider sx={{ mb: 1 }} />
@@ -115,7 +117,7 @@ const TransactionLogResult = ({
               size="medium"
               value={searchKeyword}
               onChange={(e) => setSearchKeyword(e.target.value)}
-              placeholder="Search Report Name"
+              placeholder={t("search") + " " + t("report")}
               sx={{ mb: 1 }}
               InputProps={{
                 startAdornment: (
@@ -197,8 +199,8 @@ const TransactionLogResult = ({
                     >
                       <Typography variant="body1" color="text.secondary">
                         {rep.time_report === 'CustomDate' &&
-                        rep.start_date &&
-                        rep.end_date
+                          rep.start_date &&
+                          rep.end_date
                           ? `${rep.start_date} - ${rep.end_date}`
                           : ''}
                       </Typography>
@@ -337,7 +339,7 @@ const TransactionLogResult = ({
                     value={activeTab}
                     onChange={(_, value) => setActiveTab(value)}
                   >
-                    <Tab label="Summary" />
+                    <Tab label={t("summary")} />
                     <Tab label="Table Report" />
                   </Tabs>
                 </Box>
@@ -348,7 +350,7 @@ const TransactionLogResult = ({
                     loading={loading}
                     data={summary}
                     isHaveHeaderTitle
-                    titleHeader="Summary"
+                    titleHeader={t("summary")}
                     isHaveExportCsv={false}
                     onExportCsv={onExportCsv}
                     isHaveExportExcel
@@ -396,7 +398,7 @@ const TransactionLogResult = ({
                 }}
               >
                 <Typography variant="h5" color="text.secondary">
-                  Select a report from the left to preview details.
+                  {t("selectReportToPreview")}
                 </Typography>
               </Card>
             )}
