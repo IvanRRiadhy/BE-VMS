@@ -392,7 +392,7 @@ const VisitorBulkQRCodeDialog = ({
                 >
                     {visitors.map((visitor, index) => {
                         const invitationCode = String(
-                            visitor?.visitor_number ?? '',
+                            visitor?.invitation_code ?? '',
                         ).trim();
 
                         const visitorNumber = String(visitor?.visitor_number ?? '')
