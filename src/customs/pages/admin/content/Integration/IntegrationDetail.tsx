@@ -45,8 +45,14 @@ const IntegrationDetail = () => {
   const name = fullName.split(' - ')[0].trim();
 
   switch (true) {
-    case name == 'honeywell ipsotek' && brandType == 'CameraAnalytics':
-      return <Ipsotek id={integration.id} integrationName={integration.name} />;
+    case brand.toLowerCase() === 'honeywell ipsotek' &&
+      brandType === 'CameraAnalytics':
+      return (
+        <Ipsotek
+          id={integration.id}
+          integrationName={integration.name}
+        />
+      );
 
     case brand == 'Honeywell' || name == 'Honeywell':
       return <Honeywell id={integration.id} integrationName={integration.name} />;

@@ -4976,72 +4976,14 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
   const sanitize = (v?: string | null) => (v ?? '').trim().toLowerCase();
   const DEFAULT_VFT = FORM_KEY === 'pra_form' ? 0 : 1;
 
-  // const mapFieldOut = (tpl: any, sortIdx: number, src?: any) => {
-  //   const out: any = {
-  //     remarks: tpl.remarks ?? '',
-  //     visitor_form_type: tpl.visitor_form_type ?? DEFAULT_VFT,
-  //     field_type: tpl.field_type ?? 0,
-  //     sort: tpl.sort ?? sortIdx,
-  //     short_name: tpl.short_name ?? '',
-  //     long_display_text: tpl.long_display_text ?? '',
-  //     custom_field_id: tpl.custom_field_id ?? null,
-  //     form_visitor_type_id: '',
-  //   };
+  const normalizeVisitorFormType = (value: unknown): number => {
+    if (typeof value === 'number') return value;
 
-  //   const ans = pickAns(src ?? {});
+    if (value === 'Visit') return 1;
+    if (value === 'PraRegister') return 0;
 
-  //   if (tpl.field_type === 9 && ans?.answer_datetime) {
-  //     const parsed = dayjs(ans.answer_datetime);
-  //     out.answer_datetime = parsed.isValid()
-  //       ? parsed.utc().format('YYYY-MM-DDTHH:mm:ss[Z]')
-  //       : ans.answer_datetime;
-  //   } else if ([10, 11, 12].includes(tpl.field_type) && ans?.answer_file) {
-  //     out.answer_file = ans.answer_file;
-  //   } else if (ans?.answer_text) {
-  //     out.answer_text = ans.answer_text;
-  //   }
-
-  //   return out;
-  // };
-
-  // const mapFieldOut = (
-  //   tpl: any,
-  //   sortIdx: number,
-  //   src?: any,
-  //   preAnswerByRemarks: Record<string, string | null> = {},
-  // ) => {
-  //   const out: any = {
-  //     remarks: tpl.remarks ?? '',
-  //     visitor_form_type: tpl.visitor_form_type ?? DEFAULT_VFT,
-  //     field_type: tpl.field_type ?? 0,
-  //     sort: tpl.sort ?? sortIdx,
-  //     short_name: tpl.short_name ?? '',
-  //     long_display_text: tpl.long_display_text ?? '',
-  //     custom_field_id: tpl.custom_field_id ?? null,
-  //     form_visitor_type_id: '',
-  //   };
-
-  //   const ans = pickAns(src ?? {});
-  //   const remarks = sanitize(tpl.remarks);
-
-  //   const hasPreAnswer = Object.prototype.hasOwnProperty.call(preAnswerByRemarks, remarks);
-
-  //   const answerText = hasPreAnswer ? preAnswerByRemarks[remarks] : ans?.answer_text;
-
-  //   if (tpl.field_type === 9 && ans?.answer_datetime) {
-  //     const parsed = dayjs(ans.answer_datetime);
-
-  //     out.answer_datetime = parsed.isValid()
-  //       ? parsed.utc().format('YYYY-MM-DDTHH:mm:ss[Z]')
-  //       : ans.answer_datetime;
-  //   } else if ([10, 11, 12].includes(tpl.field_type) && ans?.answer_file) {
-  //     out.answer_file = ans.answer_file;
-  //   } else if (answerText != null && answerText !== '') {
-  //     out.answer_text = answerText;
-  //   }
-
-  //   return out;
-  // };
+    return DEFAULT_VFT;
+  };
 
   const mapFieldOut = (
     tpl: any,
@@ -5051,7 +4993,8 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
   ) => {
     const out: any = {
       remarks: tpl.remarks ?? '',
-      visitor_form_type: tpl.visitor_form_type ?? DEFAULT_VFT,
+      // visitor_form_type: tpl.visitor_form_type ?? DEFAULT_VFT,
+      visitor_form_type: normalizeVisitorFormType(tpl.visitor_form_type),
       field_type: tpl.field_type ?? 0,
       sort: tpl.sort ?? sortIdx,
       short_name: tpl.short_name ?? '',
@@ -5522,14 +5465,15 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
           remarks: field.remarks ?? '',
           custom_field_id: field.custom_field_id ?? '',
           multiple_option_fields: field.multiple_option_fields ?? [],
-          visitor_form_type: field.visitor_form_type ?? DEFAULT_VFT,
+          // visitor_form_type: field.visitor_form_type ?? DEFAULT_VFT,
+          visitor_form_type:
+            field.visitor_form_type === 'Visit'
+              ? 1
+              : field.visitor_form_type === 'PraRegister'
+                ? 0
+                : field.visitor_form_type ?? DEFAULT_VFT,
         };
-        // const safeTrim = (val: any): string => {
-        //   if (val === undefined || val === null) return '';
-        //   if (typeof val === 'string') return val.trim();
-        //   if (Array.isArray(val)) return val.map(String).join(',');
-        //   return String(val).trim();
-        // };
+
 
         const remarks = (base.remarks ?? '').trim().toLowerCase();
 
@@ -5730,18 +5674,6 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
           return;
         }
 
-        // const question_page = sectionsData.map((section, sIdx) => ({
-        //   id: section.id?.toString() || section.Id?.toString() || sIdx.toString(),
-        //   sort: section.sort ?? sIdx,
-        //   name: section.name,
-        //   status: 0,
-        //   is_document: section.is_document ?? false,
-        //   can_multiple_used: section.can_multiple_used ?? false,
-        //   foreign_id: section.foreign_id ?? '',
-        //   self_only: section.self_only ?? false,
-        //   form: formsOf(section).map((f, fIdx) => mapField(f as FormVisitor, fIdx)),
-        // }));
-
         const question_page = sectionsData.map((section, sIdx) => {
           const forms = formsOf(section);
 
@@ -5791,11 +5723,10 @@ const FormWizardAddVisitor: React.FC<FormVisitorTypeProps> = ({
         return;
       }
 
-      setActiveStep(0);
-      onSuccess?.();
+      // setActiveStep(0);
+      // onSuccess?.();
+
     } catch (err: any) {
-
-
       setNextDialogOpen(false);
       const errorData = err.response?.data;
       const errorMessage = Array.isArray(errorData?.collection)

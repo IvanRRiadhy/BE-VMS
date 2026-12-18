@@ -182,10 +182,20 @@ const FormSelfPraregistration = ({
 
   const DEFAULT_VFT = FORM_KEY === 'visit_form' ? 1 : 0;
 
+  const normalizeVisitorFormType = (value: unknown): number => {
+    if (typeof value === 'number') return value;
+
+    if (value === 'Visit') return 1;
+    if (value === 'PraRegister') return 0;
+
+    return DEFAULT_VFT;
+  };
+
   const mapFieldOut = (tpl: any, sortIdx: number, src?: any) => {
     const out: any = {
       remarks: tpl.remarks ?? '',
-      visitor_form_type: tpl.visitor_form_type ?? DEFAULT_VFT,
+      // visitor_form_type: tpl.visitor_form_type ?? DEFAULT_VFT,
+      visitor_form_type: normalizeVisitorFormType(tpl.visitor_form_type),
       field_type: tpl.field_type ?? 0,
       sort: tpl.sort ?? sortIdx,
       short_name: tpl.short_name ?? '',
@@ -396,7 +406,13 @@ const FormSelfPraregistration = ({
           remarks: field.remarks ?? '',
           custom_field_id: field.custom_field_id ?? '',
           multiple_option_fields: field.multiple_option_fields ?? [],
-          visitor_form_type: field.visitor_form_type ?? DEFAULT_VFT,
+          // visitor_form_type: field.visitor_form_type ?? DEFAULT_VFT,
+          visitor_form_type:
+            field.visitor_form_type === 'Visit'
+              ? 1
+              : field.visitor_form_type === 'PraRegister'
+                ? 0
+                : field.visitor_form_type ?? DEFAULT_VFT,
         };
         const safeTrim = (val: any): any => {
           if (val === undefined || val === null) return null;

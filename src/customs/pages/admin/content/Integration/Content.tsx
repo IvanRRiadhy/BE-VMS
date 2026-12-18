@@ -287,10 +287,33 @@ const Content = () => {
 
   const handleCopy = async (id: string) => {
     try {
-      await navigator.clipboard.writeText(id);
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(id);
+      } else {
+        const textArea = document.createElement('textarea');
+
+        textArea.value = id;
+        textArea.style.position = 'fixed';
+        textArea.style.opacity = '0';
+        textArea.style.left = '-9999px';
+
+        document.body.appendChild(textArea);
+
+        textArea.focus();
+        textArea.select();
+
+        const success = document.execCommand('copy');
+
+        document.body.removeChild(textArea);
+
+        if (!success) {
+          throw new Error('Copy failed');
+        }
+      }
 
       showSwal('success', 'ID copied successfully');
     } catch (error) {
+      console.error('Clipboard error:', error);
       showSwal('error', 'Failed to copy ID');
     }
   };
